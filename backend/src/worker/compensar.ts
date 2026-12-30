@@ -6,9 +6,9 @@ import { escribirSi } from "../datos/transaccion.ts";
 import { cambioReserva } from "../datos/transiciones.ts";
 import { TiempoAgotado } from "../puertos/proveedor-pagos.ts";
 import { auditar } from "./auditar.ts";
-import { claveDeCobro } from "./cobro.ts";
 import type { Contexto } from "./contexto.ts";
 import { reenviar } from "./envios.ts";
+import { conDefensas } from "./politica.ts";
 
 /** Devuelve el dinero y libera el cupo. Cada parte se puede repetir. */
 export async function compensar(contexto: Contexto, reserva: Reserva, mensaje: MensajeCola) {
@@ -34,7 +34,7 @@ export async function compensar(contexto: Contexto, reserva: Reserva, mensaje: M
 
   let devuelto;
   try {
-    devuelto = await proveedor.reembolsar(claveDeCobro(reservaId));
+    devuelto = await proveedor.reembolsar(conDefensas.claveDeCobro(reservaId));
   } catch (error) {
     if (!(error instanceof TiempoAgotado)) throw error;
     return reenviar(contexto, reserva, mensaje, 4, error);

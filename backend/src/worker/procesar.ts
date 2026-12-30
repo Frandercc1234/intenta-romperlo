@@ -4,12 +4,14 @@ import { ConflictoPersistente } from "../datos/transaccion.ts";
 import { ProveedorOcupado } from "../puertos/proveedor-pagos.ts";
 import { auditar } from "./auditar.ts";
 import { avisar } from "./aviso.ts";
+import { cerrar } from "./cerrar.ts";
 import { cobrar } from "./cobro.ts";
 import { compensar } from "./compensar.ts";
 import type { Contexto } from "./contexto.ts";
 import { apartarCupo } from "./cupo.ts";
 import { enviar, reenviar } from "./envios.ts";
 import { confirmarGuia } from "./guia.ts";
+import { politicaDe } from "./politica.ts";
 
 /** Si una condición falla porque otro escribió antes, se vuelve a leer. Sobra con unas pocas. */
 const MAX_LECTURAS = 5;
@@ -43,17 +45,21 @@ export async function procesar(contexto: Contexto, mensaje: MensajeCola): Promis
 
 async function avanzar(contexto: Contexto, reserva: Reserva, mensaje: MensajeCola) {
   const { reservaId, paso, intento } = mensaje;
-  if (paso === "auditar") return; // Solo lo manda el modo sin defensas (parte B).
-  if (reserva.estado === "CANCELADA") return auditar(contexto, reservaId);
+  if (paso === "auditar") return auditar(contexto, reservaId); // Solo llega sin defensas.
+  if (reserva.estado === "CANCELADA") return cerrar(contexto, reserva);
   if (reserva.estado === "COMPENSANDO") return compensar(contexto, reserva, mensaje);
 
   const { estado, intentos } = reserva.pasos[paso];
   const posicion = PASOS.indexOf(paso);
-  if (estado === "HECHO") {
+  const cobraOtraVez = paso === "cobro" && politicaDe(reserva).cobraCadaMensaje;
+  if (estado === "HECHO" && !cobraOtraVez) {
     const siguiente = PASOS[posicion + 1];
-    return siguiente ? enviar(contexto, reservaId, siguiente) : auditar(contexto, reservaId);
+    return siguiente ? enviar(contexto, reservaId, siguiente) : cerrar(contexto, reserva);
   }
-  if (paso === "aviso" && estado === "EN_ESPERA") return auditar(contexto, reservaId);
+  // El aviso ya se dio por agotado, en espera o perdido.
+  if (paso === "aviso" && (estado === "EN_ESPERA" || estado === "FALLIDO")) {
+    return cerrar(contexto, reserva);
+  }
   const anterior = PASOS[posicion - 1];
   if (anterior && reserva.pasos[anterior].estado !== "HECHO") return;
 

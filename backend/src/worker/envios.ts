@@ -1,4 +1,4 @@
-import type { MensajeCola, Paso, Reserva } from "@intenta-romperlo/compartido";
+import type { MensajeCola, Reserva } from "@intenta-romperlo/compartido";
 import type { Contexto } from "./contexto.ts";
 
 /** Pasado este tiempo una reserva ya no se reenvía: la cierra el vigilante. */
@@ -8,7 +8,7 @@ const TOPE_REENVIOS_MS = 10 * 60_000;
 export function enviar(
   { cola }: Contexto,
   reservaId: string,
-  paso: Paso,
+  paso: MensajeCola["paso"],
   intento = 1,
   esperaSegundos = 1,
 ) {

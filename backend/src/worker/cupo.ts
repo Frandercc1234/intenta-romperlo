@@ -3,7 +3,7 @@ import { itemEvento } from "../datos/eventos.ts";
 import { cambioCupos } from "../datos/sesiones.ts";
 import { escribirSi, escribirTransaccion } from "../datos/transaccion.ts";
 import { cambioReserva } from "../datos/transiciones.ts";
-import { auditar } from "./auditar.ts";
+import { cerrar } from "./cerrar.ts";
 import type { Contexto } from "./contexto.ts";
 import { enviar } from "./envios.ts";
 
@@ -37,5 +37,5 @@ export async function apartarCupo(contexto: Contexto, reserva: Reserva) {
     { Put: { TableName: datos.tabla, Item: itemEvento(reservaId, "SIN_CUPO", "cupo", ahora()) } },
   ]);
   if (!anotado) return "releer";
-  await auditar(contexto, reservaId);
+  await cerrar(contexto, reserva);
 }
