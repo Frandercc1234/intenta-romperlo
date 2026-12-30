@@ -2,5 +2,13 @@
   "name": "@intenta-romperlo/e2e",
   "version": "0.0.0",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1"
+  },
+  "scripts": {
+    "e2e": "node correr.ts",
+    "e2e:prod": "playwright test -c playwright.prod.config.ts"
+  }
 }

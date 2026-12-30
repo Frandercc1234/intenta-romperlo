@@ -22,7 +22,9 @@
     "db:crear": "npm run db:crear -w backend",
     "dev:api": "docker compose up -d --wait && npm run dev:api -w backend",
     "humo": "node backend/src/local/humo.ts",
-    "humo:local": "node backend/src/local/humo.ts http://localhost:3000"
+    "humo:local": "node backend/src/local/humo.ts http://localhost:3000",
+    "e2e": "npm run e2e -w e2e --",
+    "e2e:prod": "npm run e2e:prod -w e2e --"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

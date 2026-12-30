@@ -7,3 +7,5 @@ coverage/
 !.env.example
 .claude/
 capturas/
+test-results/
+playwright-report/

@@ -38,4 +38,15 @@ La web va en otra terminal, con `dev:api` corriendo, en http://localhost:5173:
 npm run dev
 ```
 
+Pruebas de punta a punta, en Chromium de escritorio y móvil. La primera vez hay que descargar el
+navegador. `e2e` levanta DynamoDB Local, la API y el build de la web, y al terminar los apaga; los
+puertos 3000 y 5173 tienen que estar libres. Si se cierra la ventana a mitad de una corrida,
+DynamoDB Local puede quedar encendido: `docker compose stop`. `e2e:prod` prueba una web ya publicada, en `E2E_URL`.
+
+```
+npx playwright install chromium
+npm run e2e
+npm run e2e:prod
+```
+
 Las skills del proyecto se restauran con `npx skills experimental_install`.

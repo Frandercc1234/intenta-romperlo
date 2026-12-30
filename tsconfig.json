@@ -2,6 +2,7 @@
   "extends": "./tsconfig.base.json",
   "include": [
     "*.config.ts",
+    "e2e/*.ts",
     "*/*.config.ts",
     "*/src/**/*",
     "*/pruebas/**/*",
