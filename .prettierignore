@@ -1,0 +1,8 @@
+.claude/
+docs/
+CLAUDE.md
+skills-lock.json
+package-lock.json
+dist/
+cdk.out/
+coverage/
