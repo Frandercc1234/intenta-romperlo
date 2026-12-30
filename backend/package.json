@@ -5,14 +5,18 @@
   "type": "module",
   "scripts": {
     "db:crear": "node src/local/crear-tabla.ts",
-    "test:integracion": "vitest run -c vitest.integracion.config.ts"
+    "test:integracion": "vitest run -c vitest.integracion.config.ts",
+    "dev:api": "node src/local/dev-api.ts"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1199.0",
     "@aws-sdk/client-lambda": "^3.1199.0",
     "@aws-sdk/client-sqs": "^3.1199.0",
     "@aws-sdk/lib-dynamodb": "^3.1199.0",
+    "@hono/aws-lambda": "^1.0.5",
+    "@hono/node-server": "^2.2.0",
     "@intenta-romperlo/compartido": "*",
+    "hono": "^5.0.7",
     "zod": "^4.6.7"
   }
 }
