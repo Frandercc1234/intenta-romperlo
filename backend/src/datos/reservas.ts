@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { CodigoError, Paso, Reserva, Sabotaje } from "@intenta-romperlo/compartido";
-import { GetCommand } from "@aws-sdk/lib-dynamodb";
+import { GetCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import {
   claveIdempotencia,
   claveLimite,
@@ -11,7 +11,7 @@ import {
 } from "./claves.ts";
 import type { Datos } from "./cliente.ts";
 import { guardarEvento, itemEvento } from "./eventos.ts";
-import { ConflictoPersistente, escribirSi, escribirTransaccion } from "./transaccion.ts";
+import { ConflictoPersistente, escribirTransaccion } from "./transaccion.ts";
 import { cambioReserva } from "./transiciones.ts";
 
 const MAX_POR_SESION = 20;
@@ -57,7 +57,10 @@ export async function crearReserva(
   throw cancelada;
 }
 
-/** Guarda el intento más alto visto. Solo sirve para mostrarlo. */
+/**
+ * Guarda el intento más alto visto. Solo sirve para mostrarlo: si la escritura falla, se ignora
+ * y el paso sigue.
+ */
 export async function registrarIntento(
   datos: Datos,
   reservaId: string,
@@ -65,12 +68,11 @@ export async function registrarIntento(
   intento: number,
 ): Promise<void> {
   const atributo = `pasos.${paso}.intentos`;
-  await escribirSi(datos, [
-    cambioReserva(datos.tabla, reservaId, {
-      poner: { [atributo]: intento },
-      siMenor: { [atributo]: intento },
-    }),
-  ]);
+  const { Update } = cambioReserva(datos.tabla, reservaId, {
+    poner: { [atributo]: intento },
+    siMenor: { [atributo]: intento },
+  });
+  await datos.doc.send(new UpdateCommand(Update)).catch(() => {});
 }
 
 export async function leerReserva(

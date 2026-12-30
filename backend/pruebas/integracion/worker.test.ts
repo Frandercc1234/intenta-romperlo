@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { UpdateCommand } from "@aws-sdk/lib-dynamodb";
+import { DeleteCommand, UpdateCommand } from "@aws-sdk/lib-dynamodb";
 import { describe, expect, it } from "vitest";
 import { listarEventos } from "../../src/datos/eventos.ts";
+import { ConflictoPersistente } from "../../src/datos/transaccion.ts";
 import { leerReserva } from "../../src/datos/reservas.ts";
 import { ProveedorOcupado, TiempoAgotado } from "../../src/puertos/proveedor-pagos.ts";
 import { auditar } from "../../src/worker/auditar.ts";
@@ -598,5 +599,65 @@ describe("el contador mide el daño real", () => {
 
     expect((await foto(mundo, reservaId)).estado).toBe(estado);
     expect(await contado()).toMatchObject({ reservas: 1, reservasPerdidas: 1 });
+  });
+});
+
+describe("ajustes 3.3", () => {
+  /** Un cliente al que le falla todo UpdateItem. */
+  function sinUpdates(mundo: Mundo): Mundo {
+    const doc = Object.create(datos.doc) as typeof datos.doc;
+    doc.send = (async (comando: Parameters<typeof datos.doc.send>[0]) => {
+      if (comando instanceof UpdateCommand) throw new Error("sin capacidad");
+      return datos.doc.send(comando);
+    }) as typeof datos.doc.send;
+    return { ...mundo, datos: { ...datos, doc } };
+  }
+
+  it("si no se puede guardar el intento, el paso sigue", async () => {
+    const mundo = crearMundo(datos);
+    const { reservaId } = await reservar(mundo);
+
+    await procesar(sinUpdates(mundo), mundo.cola.pendientes.shift()!.mensaje);
+
+    const reserva = await leerReserva(datos, reservaId);
+    expect(reserva?.pasos.cupo).toEqual({ estado: "HECHO", intentos: 0 });
+  });
+
+  it("pasados 10 minutos, con la reserva ya auditada lanza el error", async () => {
+    const mundo = crearMundo(datos);
+    const { reservaId } = await reservar(mundo, { sabotajes: ["AVISOS_APAGADOS"] });
+    await correr(mundo);
+    await encenderAvisos(mundo, reservaId);
+    const { mensaje: m } = mundo.cola.pendientes.shift()!;
+    const simulado = conCancelaciones(datos, Array(20).fill({ 1: "TransactionConflict" }));
+    const tarde = () => new Date(Date.now() + 11 * 60_000);
+
+    const procesando = procesar({ ...mundo, datos: simulado.datos, ahora: tarde }, m);
+
+    await expect(procesando).rejects.toThrow(ConflictoPersistente);
+    expect(mundo.cola.pendientes).toEqual([]);
+  });
+
+  it("auditar no vuelve a crear una reserva que el TTL ya borró", async () => {
+    const mundo = crearMundo(datos);
+    const { reservaId } = await reservar(mundo);
+    await correr(mundo);
+    const clave = { PK: `RES#${reservaId}`, SK: "META" };
+    await datos.doc.send(
+      new UpdateCommand({
+        TableName: datos.tabla,
+        Key: clave,
+        UpdateExpression: "REMOVE auditada",
+      }),
+    );
+    const contado = await midiendoContador(datos);
+    const borrando = interceptando(datos, () =>
+      datos.doc.send(new DeleteCommand({ TableName: datos.tabla, Key: clave })),
+    );
+
+    await auditar({ ...mundo, datos: borrando }, reservaId);
+
+    expect(await leerReserva(datos, reservaId)).toBeNull();
+    expect(await contado()).toMatchObject({ reservas: 0 });
   });
 });

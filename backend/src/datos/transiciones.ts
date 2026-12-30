@@ -37,7 +37,8 @@ export function cambioReserva(tabla: string, reservaId: string, cambio: Cambio) 
     Object.entries(grupo).map(([a, v]) => `${ruta(a)} ${con} ${valor(v)}`);
 
   const asignaciones = comparar(poner, "=");
-  const condiciones = [...comparar(si, "="), ...comparar(siMenor, "<")];
+  // Una reserva que el TTL ya borró no se vuelve a crear.
+  const condiciones = ["attribute_exists(PK)", ...comparar(si, "="), ...comparar(siMenor, "<")];
   if (siFalta) condiciones.push(`attribute_not_exists(${ruta(siFalta)})`);
   const borrar = quitar.length ? ` REMOVE ${quitar.map(ruta).join(", ")}` : "";
 

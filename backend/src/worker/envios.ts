@@ -15,13 +15,20 @@ export function enviar(
   return cola.enviar({ reservaId, paso, intento }, esperaSegundos);
 }
 
-/** El mismo mensaje, sin gastar un intento. */
+/**
+ * El mismo mensaje, sin gastar un intento. Pasado el tope, una reserva auditada ya no la ve el
+ * vigilante: se lanza `causa` para que SQS reintente y al final llegue a la DLQ.
+ */
 export async function reenviar(
   { cola, ahora }: Contexto,
   reserva: Reserva,
   mensaje: MensajeCola,
   esperaSegundos: number,
+  causa: Error,
 ): Promise<void> {
-  if (ahora().getTime() - Date.parse(reserva.creadaEn) >= TOPE_REENVIOS_MS) return;
+  if (ahora().getTime() - Date.parse(reserva.creadaEn) >= TOPE_REENVIOS_MS) {
+    if (reserva.auditada) throw causa;
+    return;
+  }
   await cola.enviar(mensaje, esperaSegundos);
 }

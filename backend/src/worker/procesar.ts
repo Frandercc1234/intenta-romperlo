@@ -32,8 +32,9 @@ export async function procesar(contexto: Contexto, mensaje: MensajeCola): Promis
       if ((await avanzar(contexto, reserva, mensaje)) !== "releer") return;
     } catch (error) {
       // Ni el conflicto ni el proveedor ocupado son fallos: se reenvía sin gastar intentos.
-      if (error instanceof ConflictoPersistente) return reenviar(contexto, reserva, mensaje, 1);
-      if (error instanceof ProveedorOcupado) return reenviar(contexto, reserva, mensaje, 2);
+      if (error instanceof ConflictoPersistente)
+        return reenviar(contexto, reserva, mensaje, 1, error);
+      if (error instanceof ProveedorOcupado) return reenviar(contexto, reserva, mensaje, 2, error);
       throw error;
     }
   }

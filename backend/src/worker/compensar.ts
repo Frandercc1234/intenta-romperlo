@@ -37,7 +37,7 @@ export async function compensar(contexto: Contexto, reserva: Reserva, mensaje: M
     devuelto = await proveedor.reembolsar(claveDeCobro(reservaId));
   } catch (error) {
     if (!(error instanceof TiempoAgotado)) throw error;
-    return reenviar(contexto, reserva, mensaje, 4);
+    return reenviar(contexto, reserva, mensaje, 4, error);
   }
 
   const evento = (codigo: "DINERO_DEVUELTO" | "CUPO_LIBERADO", orden: number) => ({
