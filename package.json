@@ -17,7 +17,7 @@
     "lint": "eslint . && prettier --check .",
     "formato": "prettier --write .",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

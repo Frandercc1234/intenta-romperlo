@@ -1,0 +1,50 @@
+export const ESTADOS_RESERVA = ["EN_PROCESO", "COMPENSANDO", "CONFIRMADA", "CANCELADA"] as const;
+export const ESTADOS_PASO = ["PENDIENTE", "HECHO", "FALLIDO", "COMPENSADO", "EN_ESPERA"] as const;
+export const PASOS = ["cupo", "cobro", "guia", "aviso"] as const;
+export const PASOS_MENSAJE = [...PASOS, "auditar"] as const;
+export const SABOTAJES = ["DOBLE_CLIC", "COBRO_CAE", "AVISOS_APAGADOS"] as const;
+export const MOTIVOS_CANCELACION = ["SIN_CUPO", "COBRO_SIN_CONFIRMAR"] as const;
+export const ESTADOS_COBRO = ["CAPTURADO", "REEMBOLSADO", "ANULADO"] as const;
+export const TIPOS_MOVIMIENTO = ["CARGO", "DEVOLUCION"] as const;
+
+export const CODIGOS_EVENTO = [
+  "RESERVA_CREADA",
+  "PETICION_REPETIDA",
+  "CUPO_APARTADO",
+  "SIN_CUPO",
+  "COBRO_HECHO",
+  "COBRO_REPETIDO_EVITADO",
+  "COBRO_SIN_RESPUESTA",
+  "COMPENSACION_INICIADA",
+  "DINERO_DEVUELTO",
+  "CUPO_LIBERADO",
+  "GUIA_CONFIRMADO",
+  "AVISO_FALLO",
+  "AVISO_EN_ESPERA",
+  "AVISOS_ENCENDIDOS",
+  "AVISO_ENVIADO",
+  "RESERVA_ABANDONADA",
+  "AVISO_PERDIDO",
+] as const;
+
+export const CODIGOS_ERROR = [
+  "ENTRADA_INVALIDA",
+  "SESION_NO_EXISTE",
+  "RESERVA_NO_EXISTE",
+  "AVISO_NO_PENDIENTE",
+  "LIMITE_SESION",
+  "LIMITE_DIARIO",
+  "NO_DISPONIBLE",
+] as const;
+
+/** Un código por cada fila de "Textos del reporte". Los textos viven en la web. */
+export const CODIGOS_MENSAJE = [
+  "CONFIRMADA_AVISO_ENVIADO",
+  "CONFIRMADA_AVISO_EN_ESPERA",
+  "CANCELADA_COBRO",
+  "CANCELADA_SIN_CUPO",
+  "COBRO_REPETIDO",
+  "DINERO_SIN_DEVOLVER",
+  "AVISO_PERDIDO",
+  "SIN_SABOTAJE_CON_SUERTE",
+] as const;
