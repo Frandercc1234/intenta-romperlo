@@ -4,6 +4,7 @@ import { useFocoCercano } from "../hooks/useFocoCercano.ts";
 import type { useReserva } from "../hooks/useReserva.ts";
 import { comparables } from "../logica/comparacion.ts";
 import { fraseDe } from "../logica/frase.ts";
+import { mensajeDe } from "../logica/mensaje.ts";
 import { comprobantes, recorrido } from "../logica/vista.ts";
 import type { Textos } from "../textos/tipos.ts";
 import { Aviso } from "./Aviso.tsx";
@@ -50,8 +51,7 @@ export function Tablero(props: Props) {
 
   function mirar() {
     if (!matchMedia("(max-width: 899px)").matches) return;
-    const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    foco.ref.current?.scrollIntoView({ behavior: quieto ? "auto" : "smooth" });
+    foco.ref.current?.scrollIntoView();
   }
 
   function reservar() {
@@ -83,7 +83,7 @@ export function Tablero(props: Props) {
       <section {...foco} className="min-w-0" aria-labelledby="h-mira">
         <h2 id="h-mira">{t.mira}</h2>
         <Recorrido t={t} pasos={recorrido(vista, sinVista)} />
-        <Frase texto={fraseDe(t, vista, sinVista)} />
+        <Frase texto={fraseDe(t, vista, sinVista)} anuncio={mensajeDe(t, vista)} />
         <Comprobantes t={t} cobros={comprobantes(vista)} />
         {problema && problema !== "pausa" && (
           <Aviso {...t.problemas[problema]} ocupado={renovando} alPulsar={acciones[problema]} />

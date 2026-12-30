@@ -1,8 +1,27 @@
+import { useEffect, useId, useRef } from "react";
+
+interface Props {
+  titulo: string;
+  texto: string;
+  /** La pausa llegó tras una pulsación: el botón desapareció y el foco viene aquí. */
+  enfocar: boolean;
+}
+
 /** Hasta que exista el video de respaldo, solo el texto. */
-export function Pausa({ texto }: { texto: string }) {
+export function Pausa({ titulo, texto, enfocar }: Props) {
+  const explicacion = useId();
+  const encabezado = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (enfocar) encabezado.current?.focus();
+  }, [enfocar]);
   return (
-    <div className="ancho max-w-190 pt-10 pb-16">
-      <h2 className="text-[34px]">{texto}</h2>
+    <div className="ancho pt-10 pb-16">
+      <h2 ref={encabezado} tabIndex={-1} aria-describedby={explicacion} className="text-[34px]">
+        {titulo}
+      </h2>
+      <p id={explicacion} className="mt-2.5 max-w-[60ch]">
+        {texto}
+      </p>
     </div>
   );
 }

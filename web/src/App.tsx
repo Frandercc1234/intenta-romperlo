@@ -18,13 +18,16 @@ export function App({ api }: { api: Api }) {
   const sesionId = sesion?.sesionId ?? null;
   const reserva = useReserva({ api, sesionId, renovarSesion: renovar, prueba });
 
-  const terminada = useUltima(
-    reserva.fase === "terminada" ? reserva.vista?.reserva.reservaId : undefined,
-  );
+  const final = reserva.fase === "terminada" ? reserva.vista?.reserva.reservaId : undefined;
+  // Encender avisos sigue la misma reserva: con el último id no se vuelve a leer.
+  const terminada = useUltima(final);
   const contador = useContador(api, terminada);
+  const pasoCupo = reserva.vista?.reserva.pasos.cupo.estado;
   useEffect(() => {
-    if (terminada && sesionId) actualizar(sesionId);
-  }, [terminada, sesionId, actualizar]);
+    const cambio = pasoCupo !== undefined && pasoCupo !== "PENDIENTE";
+    if (sesionId && (cambio || terminada)) actualizar(sesionId);
+  }, [pasoCupo, terminada, sesionId, actualizar]);
+  const pausado = pausa || reserva.problema === "pausa";
 
   const [renovando, setRenovando] = useState(false);
   function empezarDeCero() {
@@ -37,10 +40,16 @@ export function App({ api }: { api: Api }) {
 
   return (
     <>
-      <Encabezado t={t} idioma={idioma} contador={contador} alCambiarIdioma={cambiar} />
+      <Encabezado
+        t={t}
+        idioma={idioma}
+        contador={contador}
+        sinLetrero={pausado && !contador}
+        alCambiarIdioma={cambiar}
+      />
       <main>
-        {pausa || reserva.problema === "pausa" ? (
-          <Pausa texto={t.pausa} />
+        {pausado ? (
+          <Pausa {...t.pausa} enfocar={reserva.problema === "pausa"} />
         ) : (
           <Tablero
             t={t}

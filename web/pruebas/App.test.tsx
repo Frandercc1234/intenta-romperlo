@@ -382,3 +382,212 @@ describe("StrictMode", () => {
     expect(api.crearSesion).toHaveBeenCalledOnce();
   });
 });
+
+describe("la línea de defensas", () => {
+  it("siempre está encima del botón y dice cuál de los dos modos va", async () => {
+    await abrir(apiFalsa());
+    const linea = () => document.querySelector(".modo")!;
+    expect(linea().textContent).toBe("Con defensas");
+    expect(linea().nextElementSibling).toBe(boton("Reservar y atacar"));
+
+    await pulsar(/Quitar defensas/, "switch");
+
+    expect(linea().textContent).toBe("Sin defensas");
+    expect(linea().querySelector("svg")).not.toBeNull();
+  });
+});
+
+describe("los cupos durante la reserva", () => {
+  it("se vuelven a leer cuando cambia el paso cupo, sin esperar al final", async () => {
+    const api = apiFalsa();
+    await abrir(api);
+    await pulsar("Reservar y atacar");
+    expect(api.leerSesion).not.toHaveBeenCalled();
+
+    api.verReserva.mockResolvedValue(vista({ pasos: { cupo: "HECHO" } }));
+    await pasar(3000);
+
+    expect(api.leerSesion).toHaveBeenCalledOnce();
+    expect(texto()).toContain("Quedan 9 de 10 cupos");
+
+    api.leerSesion.mockResolvedValue({ sesionId: "s1", cuposDisponibles: 10 });
+    api.verReserva.mockResolvedValue(vista({ pasos: { cupo: "COMPENSADO" } }));
+    await pasar(1000);
+
+    expect(texto()).toContain("Quedan 10 de 10 cupos");
+  });
+
+  it("una lectura atrasada no pisa a la más nueva", async () => {
+    const api = apiFalsa();
+    let responder = () => {};
+    api.leerSesion.mockReturnValueOnce(
+      new Promise((listo) => {
+        responder = () => listo({ sesionId: "s1", cuposDisponibles: 9 });
+      }),
+    );
+    api.leerSesion.mockResolvedValue({ sesionId: "s1", cuposDisponibles: 10 });
+    api.verReserva.mockResolvedValueOnce(vista({ pasos: { cupo: "HECHO" } }));
+    api.verReserva.mockResolvedValue(vista({ pasos: { cupo: "COMPENSADO" } }));
+    await abrir(api);
+    await pulsar("Reservar y atacar");
+    await pasar(1000);
+
+    await act(async () => responder());
+
+    expect(texto()).toContain("Quedan 10 de 10 cupos");
+  });
+});
+
+describe("la pausa", () => {
+  it("explica qué pasa y, sin cifras, no muestra el letrero", async () => {
+    const api = apiFalsa();
+    api.crearSesion.mockRejectedValue(new ErrorApi());
+    api.contador.mockRejectedValue(new ErrorApi());
+
+    await abrir(api);
+    await pasar(5000);
+
+    expect(texto()).toContain(
+      "No se puede reservar en este momento. Abajo puedes ver cómo se defiende.",
+    );
+    expect(texto()).not.toContain("reservas perdidas");
+  });
+
+  it("con cifras, el letrero se queda", async () => {
+    const api = apiFalsa();
+    api.reservar.mockRejectedValue(new ErrorApi(429, "LIMITE_DIARIO"));
+    await abrir(api);
+
+    await pulsar("Reservar y atacar");
+
+    expect(texto()).toContain("reservas perdidas");
+  });
+});
+
+describe("lector de pantalla", () => {
+  const anuncio = () => document.querySelector('[aria-live="polite"]')!.textContent;
+
+  it("anuncia el reporte cuando sale, en la misma región que los eventos", async () => {
+    const api = apiFalsa();
+    api.verReserva.mockResolvedValue(vista({ eventos: ["CUPO_APARTADO"] }));
+    await abrir(api);
+    await pulsar("Reservar y atacar");
+    const region = document.querySelector('[aria-live="polite"]');
+    expect(anuncio()).toBe("Cupo apartado.");
+
+    api.verReserva.mockResolvedValue(confirmada({ sabotajes: ["DOBLE_CLIC"] }));
+    await pasar(1000);
+
+    expect(anuncio()).toBe("La reserva llegó completa, con un solo cobro.");
+    expect(document.querySelector('[aria-live="polite"]')).toBe(region);
+  });
+});
+
+describe("hallazgos de la revisión", () => {
+  const anuncio = () => document.querySelector('[aria-live="polite"]')!.textContent;
+
+  it("al entrar en pausa el foco pasa al título, que se lee con su explicación", async () => {
+    const api = apiFalsa();
+    api.reservar.mockRejectedValue(new ErrorApi(429, "LIMITE_DIARIO"));
+    await abrir(api);
+
+    await pulsar("Reservar y atacar");
+
+    const titulo = screen.getByRole("heading", { name: "La demo está en pausa por hoy" });
+    expect(document.activeElement).toBe(titulo);
+    const explicacion = document.getElementById(titulo.getAttribute("aria-describedby")!);
+    expect(explicacion!.textContent).toContain("No se puede reservar en este momento.");
+  });
+
+  it("una lectura de cupos buena vale aunque la siguiente falle", async () => {
+    const api = apiFalsa();
+    let responder = () => {};
+    api.leerSesion.mockReturnValueOnce(
+      new Promise((listo) => {
+        responder = () => listo({ sesionId: "s1", cuposDisponibles: 9 });
+      }),
+    );
+    api.leerSesion.mockRejectedValue(new ErrorApi(429));
+    api.verReserva.mockResolvedValueOnce(vista({ pasos: { cupo: "HECHO" } }));
+    api.verReserva.mockResolvedValue(confirmada());
+    await abrir(api);
+    await pulsar("Reservar y atacar");
+    await pasar(1000);
+
+    await act(async () => responder());
+
+    expect(texto()).toContain("Quedan 9 de 10 cupos");
+  });
+
+  it("los cupos se leen también al terminar, aunque el paso cupo no cambie", async () => {
+    const api = apiFalsa();
+    api.verReserva.mockResolvedValueOnce(vista({ pasos: { cupo: "HECHO" } }));
+    api.verReserva.mockResolvedValue(confirmada());
+    await abrir(api);
+    await pulsar("Reservar y atacar");
+    expect(api.leerSesion).toHaveBeenCalledTimes(1);
+
+    await pasar(1000);
+
+    expect(api.leerSesion).toHaveBeenCalledTimes(2);
+  });
+
+  it("encender avisos no vuelve a leer los cupos y sí anuncia el nuevo reporte", async () => {
+    const api = apiFalsa();
+    api.verReserva.mockResolvedValue(
+      confirmada({
+        pasos: { cupo: "HECHO", cobro: "HECHO", guia: "HECHO", aviso: "EN_ESPERA" },
+        reporte: { avisoEnviado: false },
+      }),
+    );
+    await abrir(api);
+    await pulsar("Reservar y atacar");
+    const antes = anuncio();
+    const lecturas = api.leerSesion.mock.calls.length;
+    api.verReserva.mockResolvedValue(confirmada());
+
+    await pulsar("Encender avisos");
+    await pasar(2000);
+
+    expect(api.leerSesion).toHaveBeenCalledTimes(lecturas);
+    expect(anuncio()).not.toBe(antes);
+    expect(anuncio()).toBe("La reserva llegó completa, con un solo cobro.");
+  });
+
+  it("el mismo mensaje dos veces seguidas se vuelve a anunciar", async () => {
+    const api = terminar();
+    await abrir(api);
+    await pulsar("Reservar y atacar");
+    const primero = anuncio();
+    api.verReserva.mockRejectedValue(new ErrorApi(429));
+
+    await pulsar("Reservar y atacar");
+    expect(anuncio()).not.toBe(primero);
+    api.verReserva.mockResolvedValue(confirmada());
+    await pasar(3000);
+
+    expect(anuncio()).toBe(primero);
+  });
+
+  it("unas cifras atrasadas no pisan a las nuevas", async () => {
+    const api = terminar();
+    let responder = () => {};
+    api.contador.mockReturnValueOnce(
+      new Promise((listo) => {
+        responder = () => listo({ reservas: 3, ataques: 2, cobrosDobles: 0, reservasPerdidas: 0 });
+      }),
+    );
+    api.contador.mockResolvedValue({
+      reservas: 4,
+      ataques: 3,
+      cobrosDobles: 0,
+      reservasPerdidas: 0,
+    });
+    await abrir(api);
+    await pulsar("Reservar y atacar");
+
+    await act(async () => responder());
+
+    expect(texto()).toContain("en 4 reservas");
+  });
+});

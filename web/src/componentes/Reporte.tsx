@@ -1,6 +1,7 @@
 import { elegirMensaje, type CodigoMensaje } from "@intenta-romperlo/compartido";
 import type { Vista } from "../api/cliente.ts";
 import type { Resultado } from "../logica/comparacion.ts";
+import { mensajeDe } from "../logica/mensaje.ts";
 import type { Textos } from "../textos/tipos.ts";
 import { Boton } from "./Boton.tsx";
 import { BotonAvisos } from "./BotonAvisos.tsx";
@@ -30,7 +31,7 @@ export function Reporte(props: Props) {
   const conSabotajes = reserva.sabotajes.length > 0;
   return (
     <div className="reporte" data-tono={tono}>
-      <p className="dicho">{t.mensajes[mensaje](reporte!.cobrosHechos)}</p>
+      <p className="dicho">{mensajeDe(t, vista)}</p>
       {!reporte!.defensas && <p className="mt-2.5 max-w-[62ch] text-tenue">{t.notaSin}</p>}
       <div className="mt-4 flex flex-wrap gap-2.5">
         {reserva.pasos.aviso.estado === "EN_ESPERA" && (

@@ -10,6 +10,7 @@ export const es: Textos = {
   mira: "Mira qué pasa",
   quitar: "Quitar defensas",
   quitarQue: "El mismo ataque contra un sistema sin protección.",
+  conDefensas: "Con defensas",
   sinDefensas: "Sin defensas",
   tour: "Catamarán, US$85",
   atacar: "Reservar y atacar",
@@ -113,7 +114,10 @@ export const es: Textos = {
     cupos: { texto: "Ya no quedan cupos en este tour.", boton: "Empezar de cero" },
     lento: { texto: "Está tardando más de lo normal.", boton: "Volver a consultar" },
   },
-  pausa: "La demo está en pausa por hoy",
+  pausa: {
+    titulo: "La demo está en pausa por hoy",
+    texto: "No se puede reservar en este momento. Abajo puedes ver cómo se defiende.",
+  },
   como: {
     titulo: "Cómo se defiende",
     defensas: [

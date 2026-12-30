@@ -23,11 +23,18 @@ export function useSesion(api: Api) {
   }, [api]);
 
   /** Vuelve a leer los cupos. Si falla, quedan los que había. */
+  const pedidas = useRef(0);
+  const aplicada = useRef(0);
   const actualizar = useCallback(
     (sesionId: string) => {
+      const mia = ++pedidas.current;
       api.leerSesion(sesionId).then(
-        // Si mientras tanto se empezó de cero, esta lectura es de la sesión anterior.
-        (leida) => setSesion((actual) => (actual?.sesionId === sesionId ? leida : actual)),
+        (leida) => {
+          // Una atrasada no pisa a una más nueva ya aplicada, ni a la sesión que la reemplazó.
+          if (mia < aplicada.current) return;
+          aplicada.current = mia;
+          setSesion((actual) => (actual?.sesionId === sesionId ? leida : actual));
+        },
         () => {},
       );
     },

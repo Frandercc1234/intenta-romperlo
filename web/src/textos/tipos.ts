@@ -9,6 +9,7 @@ export interface Textos {
   mira: string;
   quitar: string;
   quitarQue: string;
+  conDefensas: string;
   sinDefensas: string;
   tour: string;
   atacar: string;
@@ -63,7 +64,7 @@ export interface Textos {
     avisos: { ok: string; espera: string; mal: string; no: string };
   };
   problemas: Record<"red" | "limite" | "cupos" | "lento", { texto: string; boton: string }>;
-  pausa: string;
+  pausa: { titulo: string; texto: string };
   como: {
     titulo: string;
     defensas: { titulo: string; texto: string }[];

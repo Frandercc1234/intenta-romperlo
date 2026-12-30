@@ -2,6 +2,7 @@ import { SABOTAJES, type Sabotaje } from "@intenta-romperlo/compartido";
 import type { Textos } from "../textos/tipos.ts";
 import { Boton } from "./Boton.tsx";
 import { Interruptor } from "./Interruptor.tsx";
+import { LineaDefensas } from "./LineaDefensas.tsx";
 
 interface Props {
   t: Textos;
@@ -44,11 +45,11 @@ export function PanelSabotaje(props: Props) {
           peligro
           alCambiar={props.alCambiarDefensas}
         />
-        {sinDefensas && <p className="mb-2 font-bold text-rojo">⚠ {t.sinDefensas}</p>}
+        <LineaDefensas texto={sinDefensas ? t.sinDefensas : t.conDefensas} sin={sinDefensas} />
         <Boton ancho ocupado={ocupado || props.bloqueado} alPulsar={props.alReservar}>
           {ocupado ? t.reservando : elegidos.length ? t.atacar : t.sinAtacar}
         </Boton>
-        <p className="mt-3 flex justify-between gap-3 text-[15px] text-tenue">
+        <p className="pie-cupos">
           <span>{cupos === undefined ? "" : t.cupos(cupos)}</span>
           <span>{t.tour}</span>
         </p>

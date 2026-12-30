@@ -10,6 +10,7 @@ export const en: Textos = {
   mira: "Watch what happens",
   quitar: "Remove defenses",
   quitarQue: "The same attack on an unprotected system.",
+  conDefensas: "Defenses on",
   sinDefensas: "No defenses",
   tour: "Catamaran, US$85",
   atacar: "Book and attack",
@@ -120,7 +121,10 @@ export const en: Textos = {
     cupos: { texto: "This tour has no seats left.", boton: "Start over" },
     lento: { texto: "This is taking longer than usual.", boton: "Check again" },
   },
-  pausa: "The demo is paused for today",
+  pausa: {
+    titulo: "The demo is paused for today",
+    texto: "Booking is not available right now. See below how it defends itself.",
+  },
   como: {
     titulo: "How it defends itself",
     defensas: [

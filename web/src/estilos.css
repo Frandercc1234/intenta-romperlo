@@ -13,7 +13,12 @@
   --font-mono: "IBM Plex Mono", monospace;
   --breakpoint-medio: 700px;
   --breakpoint-tab: 900px;
+  --ease-salida: cubic-bezier(0.23, 1, 0.32, 1);
 }
+
+/*
+ * Solo se animan tres cosas: el cambio de paso, el interruptor y el comprobante que sale.
+ */
 
 /* Lo que las utilidades no expresan bien: franjas, palancas, comprobantes y estados. */
 @layer base {
@@ -102,13 +107,12 @@
   }
   .llave-peligro {
     border-top-color: var(--color-tinta);
-    margin-bottom: 8px;
   }
   .palanca {
-    @apply relative h-9.5 w-17 rounded border-2 border-tinta bg-gris transition-colors duration-200;
+    @apply relative h-9.5 w-17 rounded border-2 border-tinta bg-gris transition-colors duration-200 ease-salida;
   }
   .palanca i {
-    @apply absolute top-[3px] bottom-[3px] left-[3px] w-7 rounded-sm border-2 border-tinta bg-papel transition-transform duration-200;
+    @apply absolute top-[3px] bottom-[3px] left-[3px] w-7 rounded-sm border-2 border-tinta bg-papel transition-transform duration-200 ease-salida;
   }
   .palanca i::before {
     content: "";
@@ -130,17 +134,34 @@
     color: var(--color-rojo);
   }
 
-  .boton {
-    @apply min-h-12 rounded border-2 border-tinta bg-tinta px-4.5 py-2.5 font-bold text-papel transition-colors duration-150;
+  /* Si no caben juntos, baja uno entero: ninguno se parte. */
+  .pie-cupos {
+    @apply mt-3 flex flex-wrap justify-between gap-x-3 text-[15px] whitespace-nowrap text-tenue;
   }
-  .boton:hover:not([aria-disabled="true"]) {
-    @apply bg-amarillo text-tinta;
+
+  .modo {
+    @apply mb-2 flex items-center gap-2 leading-6 font-bold;
+  }
+  .modo svg {
+    @apply size-5 flex-none fill-none stroke-current stroke-2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .boton {
+    @apply min-h-12 rounded border-2 border-tinta bg-tinta px-4.5 py-2.5 font-bold text-papel;
   }
   .boton-claro {
     @apply bg-papel text-tinta;
   }
-  .boton-claro:hover:not([aria-disabled="true"]) {
-    @apply bg-gris;
+  /* Solo con puntero: en el teléfono el color quedaría pegado después de tocar. */
+  @media (hover: hover) {
+    .boton:hover:not([aria-disabled="true"]) {
+      @apply bg-amarillo text-tinta;
+    }
+    .boton-claro:hover:not([aria-disabled="true"]) {
+      @apply bg-gris;
+    }
   }
   .boton[aria-disabled="true"],
   .llave[aria-disabled="true"] {
@@ -157,7 +178,7 @@
     }
   }
   .via li {
-    @apply grid grid-cols-[36px_1fr_auto] items-center gap-3 border-t-2 border-tinta px-3.5 py-3 transition-colors duration-200;
+    @apply grid grid-cols-[36px_1fr_auto] items-center gap-3 border-t-2 border-tinta px-3.5 py-3 transition-colors duration-200 ease-salida;
     @variant medio {
       @apply min-h-21 grid-cols-[36px_1fr] grid-rows-[auto_1fr] items-start gap-y-0 border-t-0 border-l-2;
     }
@@ -172,7 +193,7 @@
     }
   }
   .ico {
-    @apply grid size-9 place-items-center rounded-full border-2 border-linea bg-papel text-linea transition-colors duration-200;
+    @apply grid size-9 place-items-center rounded-full border-2 border-linea bg-papel text-linea transition-colors duration-200 ease-salida;
     @variant medio {
       grid-row: 1 / 3;
     }
@@ -218,7 +239,7 @@
   .vale {
     @apply relative w-37 bg-papel px-3.5 pt-3 pb-4.5 text-sm leading-snug;
     mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 8px 100%;
-    animation: imprime 0.25s ease-out;
+    animation: imprime 0.25s var(--ease-salida);
   }
   .vale strong {
     @apply block text-[26px] leading-[1.1] font-extrabold tabular-nums;
@@ -271,6 +292,15 @@
   }
   .cifra {
     @apply text-[19px] font-extrabold tabular-nums;
+  }
+  /* A 320 px la tabla se salía de su caja. */
+  @media (width < 375px) {
+    .reporte {
+      @apply px-3;
+    }
+    .comparacion :is(th, td) {
+      @apply pr-1.5 text-sm;
+    }
   }
 
   .registro {
