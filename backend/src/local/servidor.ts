@@ -5,6 +5,7 @@ import type { Datos } from "../datos/cliente.ts";
 import { crearProveedor } from "../proveedor/proveedor.ts";
 import { proveedorEnMemoria } from "../puertos/proveedor-memoria.ts";
 import type { Contexto } from "../worker/contexto.ts";
+import { rescatar } from "../vigilante/rescatar.ts";
 import { procesar } from "../worker/procesar.ts";
 import { colaLocal } from "./cola-local.ts";
 
@@ -26,5 +27,8 @@ export function crearLocal(datos: Datos, origen: string) {
   );
   app.route("/", crearApp({ datos, cola, ahora }));
 
-  return { app, cola };
+  /** Retoma lo que quedó a medias: la cola vive en memoria y se pierde al apagar. */
+  const vigilar = () => rescatar({ datos, cola, ahora });
+
+  return { app, cola, vigilar };
 }
