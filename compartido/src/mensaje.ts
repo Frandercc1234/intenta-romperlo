@@ -9,7 +9,8 @@ export function elegirMensaje(reserva: Reserva, reporte: Reporte): CodigoMensaje
   if (reserva.pasos.aviso.estado === "FALLIDO") return "AVISO_PERDIDO";
 
   if (estado === "CANCELADA") {
-    return reserva.motivoCancelacion === "SIN_CUPO" ? "CANCELADA_SIN_CUPO" : "CANCELADA_COBRO";
+    if (reserva.motivoCancelacion === "SIN_CUPO") return "CANCELADA_SIN_CUPO";
+    return cobrosHechos === 0 ? "CANCELADA_SIN_COBRO" : "CANCELADA_COBRO";
   }
   if (!defensas && reserva.sabotajes.length === 0) return "SIN_SABOTAJE_CON_SUERTE";
   return avisoEnviado ? "CONFIRMADA_AVISO_ENVIADO" : "CONFIRMADA_AVISO_EN_ESPERA";

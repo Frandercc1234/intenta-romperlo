@@ -39,6 +39,12 @@ describe.each([
     );
   });
 
+  it("cancelada por cobro, sin ningún cargo", () => {
+    expect(mensajeDe({ defensas, ...canceladaPorCobro }, [], "PENDIENTE")).toBe(
+      "CANCELADA_SIN_COBRO",
+    );
+  });
+
   it("cancelada con dinero sin devolver, antes que cobro doble", () => {
     const movimientos = [cargo, cargo, cargo];
 
