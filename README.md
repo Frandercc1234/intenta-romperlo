@@ -18,6 +18,8 @@ npm run lint
 npm run typecheck
 npm test
 docker compose up -d
+npm run db:crear
+npm run test:integracion -w backend
 ```
 
 Las skills del proyecto se restauran con `npx skills experimental_install`.

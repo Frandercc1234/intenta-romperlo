@@ -2,5 +2,14 @@
   "name": "@intenta-romperlo/backend",
   "version": "0.0.0",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "scripts": {
+    "db:crear": "node src/local/crear-tabla.ts",
+    "test:integracion": "vitest run -c vitest.integracion.config.ts"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1199.0",
+    "@aws-sdk/lib-dynamodb": "^3.1199.0",
+    "@intenta-romperlo/compartido": "*"
+  }
 }

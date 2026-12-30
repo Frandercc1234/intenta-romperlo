@@ -17,7 +17,8 @@
     "lint": "eslint . && prettier --check .",
     "formato": "prettier --write .",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:crear": "npm run db:crear -w backend"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
