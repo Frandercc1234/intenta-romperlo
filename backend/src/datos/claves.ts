@@ -11,6 +11,13 @@ export const claveLimite = (ahora: Date) => ({
   SK: "META",
 });
 
+/** La clave de un cobro es `<reservaId>:cobro` o `<reservaId>:cobro:<uuid>`. */
+export const reservaDeCobro = (clave: string) => clave.split(":")[0]!;
+export const claveCobro = (clave: string) => ({
+  PK: `RES#${reservaDeCobro(clave)}`,
+  SK: `COBRO#${clave}`,
+});
+
 /** Valor del atributo TTL, en segundos Unix. */
 export const expiraEn = (ahora: Date, segundos = DIA_EN_SEGUNDOS) =>
   Math.floor(ahora.getTime() / 1000) + segundos;

@@ -53,3 +53,30 @@ export function conCancelaciones(datos: Datos, intentos: Record<number, string>[
   }) as Datos["doc"]["send"];
   return { datos: { ...datos, doc }, cuenta };
 }
+
+/**
+ * Solo para pruebas: un cliente con la defensa rota, que quita la condición "si no existe" de
+ * las transacciones. Sirve para demostrar que el daño se ve en los movimientos.
+ */
+export function sinCondicionSiNoExiste(datos: Datos): Datos {
+  return interceptando(datos, (comando) => {
+    for (const elemento of comando.input.TransactItems ?? []) {
+      if (elemento.Put?.ConditionExpression === "attribute_not_exists(PK)") {
+        delete elemento.Put.ConditionExpression;
+      }
+    }
+  });
+}
+
+/** Un cliente que llama a `antes` justo antes de enviar cada transacción. */
+export function interceptando(
+  datos: Datos,
+  antes: (comando: TransactWriteCommand) => unknown,
+): Datos {
+  const doc = Object.create(datos.doc) as Datos["doc"];
+  doc.send = (async (comando: Parameters<Datos["doc"]["send"]>[0]) => {
+    if (comando instanceof TransactWriteCommand) await antes(comando);
+    return datos.doc.send(comando);
+  }) as Datos["doc"]["send"];
+  return { ...datos, doc };
+}

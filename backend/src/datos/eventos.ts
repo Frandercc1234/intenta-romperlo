@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
 import type { CodigoEvento, Evento, Paso } from "@intenta-romperlo/compartido";
-import { PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
+import { PutCommand } from "@aws-sdk/lib-dynamodb";
 import { expiraEn } from "./claves.ts";
 import type { Datos } from "./cliente.ts";
+import { consultarReserva } from "./consultas.ts";
 
 /**
  * El elemento de un evento, para escribirlo solo o dentro de una transacción.
@@ -39,24 +40,10 @@ export async function guardarEvento(
 }
 
 /** En orden de fecha y, dentro de la misma, de número de orden. */
-export async function listarEventos({ doc, tabla }: Datos, reservaId: string): Promise<Evento[]> {
-  const eventos: Evento[] = [];
-  let desde: Record<string, unknown> | undefined;
-  do {
-    const pagina = await doc.send(
-      new QueryCommand({
-        TableName: tabla,
-        KeyConditionExpression: "PK = :pk AND begins_with(SK, :evt)",
-        ExpressionAttributeValues: { ":pk": `RES#${reservaId}`, ":evt": "EVT#" },
-        ExclusiveStartKey: desde,
-        ConsistentRead: true,
-      }),
-    );
-    for (const item of pagina.Items ?? []) {
-      const { codigo, paso, fecha, intento } = item as Evento;
-      eventos.push({ codigo, paso, fecha, ...(intento === undefined ? {} : { intento }) });
-    }
-    desde = pagina.LastEvaluatedKey;
-  } while (desde);
-  return eventos;
+export async function listarEventos(datos: Datos, reservaId: string): Promise<Evento[]> {
+  const items = await consultarReserva(datos, reservaId, "EVT#");
+  return items.map((item) => {
+    const { codigo, paso, fecha, intento } = item as unknown as Evento;
+    return { codigo, paso, fecha, ...(intento === undefined ? {} : { intento }) };
+  });
 }
