@@ -4,12 +4,21 @@ import { PutCommand, QueryCommand } from "@aws-sdk/lib-dynamodb";
 import { expiraEn } from "./claves.ts";
 import type { Datos } from "./cliente.ts";
 
-/** El elemento de un evento, para escribirlo solo o dentro de una transacción. */
-export function itemEvento(reservaId: string, codigo: CodigoEvento, paso: Paso, ahora: Date) {
+/**
+ * El elemento de un evento, para escribirlo solo o dentro de una transacción.
+ * `orden` (0 a 999) desempata los eventos de una misma transacción, que comparten fecha.
+ */
+export function itemEvento(
+  reservaId: string,
+  codigo: CodigoEvento,
+  paso: Paso,
+  ahora: Date,
+  orden = 0,
+) {
   const fecha = ahora.toISOString();
   return {
     PK: `RES#${reservaId}`,
-    SK: `EVT#${fecha}#${randomUUID()}`,
+    SK: `EVT#${fecha}#${String(orden).padStart(3, "0")}#${randomUUID()}`,
     codigo,
     paso,
     fecha,
@@ -23,12 +32,13 @@ export async function guardarEvento(
   codigo: CodigoEvento,
   paso: Paso,
   ahora = new Date(),
+  orden = 0,
 ): Promise<void> {
-  const Item = itemEvento(reservaId, codigo, paso, ahora);
+  const Item = itemEvento(reservaId, codigo, paso, ahora, orden);
   await doc.send(new PutCommand({ TableName: tabla, Item }));
 }
 
-/** En orden de fecha: la clave de orden empieza por ella. */
+/** En orden de fecha y, dentro de la misma, de número de orden. */
 export async function listarEventos({ doc, tabla }: Datos, reservaId: string): Promise<Evento[]> {
   const eventos: Evento[] = [];
   let desde: Record<string, unknown> | undefined;
