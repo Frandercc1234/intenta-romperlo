@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { CodigoError, Reserva, Sabotaje } from "@intenta-romperlo/compartido";
+import type { CodigoError, Paso, Reserva, Sabotaje } from "@intenta-romperlo/compartido";
 import { GetCommand } from "@aws-sdk/lib-dynamodb";
 import {
   claveIdempotencia,
@@ -11,7 +11,8 @@ import {
 } from "./claves.ts";
 import type { Datos } from "./cliente.ts";
 import { guardarEvento, itemEvento } from "./eventos.ts";
-import { ConflictoPersistente, escribirTransaccion } from "./transaccion.ts";
+import { ConflictoPersistente, escribirSi, escribirTransaccion } from "./transaccion.ts";
+import { cambioReserva } from "./transiciones.ts";
 
 const MAX_POR_SESION = 20;
 const MAX_POR_DIA = 500;
@@ -54,6 +55,22 @@ export async function crearReserva(
   }
   if (fallo(limite)) return { ok: false, error: "LIMITE_DIARIO" };
   throw cancelada;
+}
+
+/** Guarda el intento más alto visto. Solo sirve para mostrarlo. */
+export async function registrarIntento(
+  datos: Datos,
+  reservaId: string,
+  paso: Paso,
+  intento: number,
+): Promise<void> {
+  const atributo = `pasos.${paso}.intentos`;
+  await escribirSi(datos, [
+    cambioReserva(datos.tabla, reservaId, {
+      poner: { [atributo]: intento },
+      siMenor: { [atributo]: intento },
+    }),
+  ]);
 }
 
 export async function leerReserva(

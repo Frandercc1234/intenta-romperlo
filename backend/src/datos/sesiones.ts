@@ -35,3 +35,23 @@ export async function leerSesion({ doc, tabla }: Datos, sesionId: string): Promi
   const { cuposDisponibles, reservasCreadas, creadaEn } = Item as Sesion;
   return { sesionId, cuposDisponibles, reservasCreadas, creadaEn };
 }
+
+/**
+ * El elemento de transacción que aparta (-1) o libera (+1) un cupo. Apartar exige que quede
+ * alguno. Si la sesión ya venció, lo que se cree aquí también vence.
+ */
+export function cambioCupos(tabla: string, sesionId: string, delta: 1 | -1, ahora: Date) {
+  return {
+    Update: {
+      TableName: tabla,
+      Key: claveSesion(sesionId),
+      UpdateExpression: "SET expira = if_not_exists(expira, :expira) ADD cuposDisponibles :delta",
+      ...(delta < 0 ? { ConditionExpression: "cuposDisponibles > :cero" } : {}),
+      ExpressionAttributeValues: {
+        ":delta": delta,
+        ":expira": expiraEn(ahora),
+        ...(delta < 0 ? { ":cero": 0 } : {}),
+      },
+    },
+  };
+}

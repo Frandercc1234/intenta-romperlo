@@ -9,6 +9,8 @@
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1199.0",
+    "@aws-sdk/client-lambda": "^3.1199.0",
+    "@aws-sdk/client-sqs": "^3.1199.0",
     "@aws-sdk/lib-dynamodb": "^3.1199.0",
     "@intenta-romperlo/compartido": "*",
     "zod": "^4.6.7"

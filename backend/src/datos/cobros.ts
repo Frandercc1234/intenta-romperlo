@@ -2,8 +2,9 @@ import type { Cobro, TipoMovimiento } from "@intenta-romperlo/compartido";
 import { GetCommand } from "@aws-sdk/lib-dynamodb";
 import { claveCobro, expiraEn, reservaDeCobro } from "./claves.ts";
 import type { Datos } from "./cliente.ts";
+import { consultarReserva } from "./consultas.ts";
 import { itemMovimiento } from "./movimientos.ts";
-import { escribirTransaccion } from "./transaccion.ts";
+import { escribirSi } from "./transaccion.ts";
 
 export async function leerCobro({ doc, tabla }: Datos, clave: string): Promise<Cobro | null> {
   const { Item } = await doc.send(
@@ -14,9 +15,17 @@ export async function leerCobro({ doc, tabla }: Datos, clave: string): Promise<C
   return { estado, monto, fecha };
 }
 
+export async function listarCobros(datos: Datos, reservaId: string): Promise<Cobro[]> {
+  const items = await consultarReserva(datos, reservaId, "COBRO#");
+  return items.map((item) => {
+    const { estado, monto, fecha } = item as unknown as Cobro;
+    return { estado, monto, fecha };
+  });
+}
+
 /** Crea el cobro como CAPTURADO junto con su CARGO. Devuelve `false` si la clave ya existía. */
 export function capturar(datos: Datos, clave: string, monto: number, ahora = new Date()) {
-  return escribir(datos, [
+  return escribirSi(datos, [
     crearCobro(datos.tabla, clave, "CAPTURADO", monto, ahora),
     movimiento(datos.tabla, clave, "CARGO", monto, ahora),
   ]);
@@ -24,12 +33,12 @@ export function capturar(datos: Datos, clave: string, monto: number, ahora = new
 
 /** Marca la clave como ANULADA para que un cobro atrasado no capture. */
 export function anular(datos: Datos, clave: string, ahora = new Date()) {
-  return escribir(datos, [crearCobro(datos.tabla, clave, "ANULADO", 0, ahora)]);
+  return escribirSi(datos, [crearCobro(datos.tabla, clave, "ANULADO", 0, ahora)]);
 }
 
 /** Pasa de CAPTURADO a REEMBOLSADO junto con su DEVOLUCION. */
 export function devolver(datos: Datos, clave: string, monto: number, ahora = new Date()) {
-  return escribir(datos, [
+  return escribirSi(datos, [
     {
       Update: {
         TableName: datos.tabla,
@@ -45,14 +54,6 @@ export function devolver(datos: Datos, clave: string, monto: number, ahora = new
     },
     movimiento(datos.tabla, clave, "DEVOLUCION", monto, ahora),
   ]);
-}
-
-/** `true` si se escribió, `false` si la condición del cobro ya no se cumple. */
-async function escribir(datos: Datos, elementos: Parameters<typeof escribirTransaccion>[1]) {
-  const cancelada = await escribirTransaccion(datos, elementos);
-  if (!cancelada) return true;
-  if (cancelada.CancellationReasons?.[0]?.Code === "ConditionalCheckFailed") return false;
-  throw cancelada;
 }
 
 function crearCobro(

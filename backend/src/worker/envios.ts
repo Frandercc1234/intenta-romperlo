@@ -1,0 +1,27 @@
+import type { MensajeCola, Paso, Reserva } from "@intenta-romperlo/compartido";
+import type { Contexto } from "./contexto.ts";
+
+/** Pasado este tiempo una reserva ya no se reenvía: la cierra el vigilante. */
+const TOPE_REENVIOS_MS = 10 * 60_000;
+
+/** Entre un paso y el siguiente se espera 1 s para que el visitante vea el avance. */
+export function enviar(
+  { cola }: Contexto,
+  reservaId: string,
+  paso: Paso,
+  intento = 1,
+  esperaSegundos = 1,
+) {
+  return cola.enviar({ reservaId, paso, intento }, esperaSegundos);
+}
+
+/** El mismo mensaje, sin gastar un intento. */
+export async function reenviar(
+  { cola, ahora }: Contexto,
+  reserva: Reserva,
+  mensaje: MensajeCola,
+  esperaSegundos: number,
+): Promise<void> {
+  if (ahora().getTime() - Date.parse(reserva.creadaEn) >= TOPE_REENVIOS_MS) return;
+  await cola.enviar(mensaje, esperaSegundos);
+}

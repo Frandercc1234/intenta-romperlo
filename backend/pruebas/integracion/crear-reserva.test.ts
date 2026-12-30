@@ -202,6 +202,20 @@ describe("crearReserva con TransactionConflict", () => {
     expect(await totalDelDia(ahora)).toBe(1);
   });
 
+  it.each(["ThrottlingError", "ProvisionedThroughputExceeded"])(
+    "%s se reintenta igual que un conflicto",
+    async (codigo) => {
+      const ahora = otroDia();
+      const sesionId = await sesionNueva(ahora);
+      const simulado = conCancelaciones(datos, [{ [EN.limite]: codigo }]);
+
+      const resultado = await crearReserva(simulado.datos, peticion(sesionId), ahora);
+
+      expect(resultado).toMatchObject({ ok: true, repetida: false });
+      expect(simulado.cuenta.transacciones).toBe(2);
+    },
+  );
+
   it("después de 3 reintentos da NO_DISPONIBLE y no escribe nada", async () => {
     const ahora = otroDia();
     const sesionId = await sesionNueva(ahora);

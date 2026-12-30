@@ -15,6 +15,7 @@ export function itemEvento(
   paso: Paso,
   ahora: Date,
   orden = 0,
+  intento?: number,
 ) {
   const fecha = ahora.toISOString();
   return {
@@ -23,6 +24,7 @@ export function itemEvento(
     codigo,
     paso,
     fecha,
+    ...(intento === undefined ? {} : { intento }),
     expira: expiraEn(ahora),
   };
 }
@@ -34,8 +36,9 @@ export async function guardarEvento(
   paso: Paso,
   ahora = new Date(),
   orden = 0,
+  intento?: number,
 ): Promise<void> {
-  const Item = itemEvento(reservaId, codigo, paso, ahora, orden);
+  const Item = itemEvento(reservaId, codigo, paso, ahora, orden, intento);
   await doc.send(new PutCommand({ TableName: tabla, Item }));
 }
 
