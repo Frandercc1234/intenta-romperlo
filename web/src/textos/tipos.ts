@@ -17,6 +17,11 @@ export interface Textos {
   reservando: string;
   cupos: (quedan: number) => string;
   vacio: string;
+  listo: string;
+  otraPestana: string;
+  autor: { texto: string; cv: string; urlCv: string };
+  verCodigo: string;
+  verPrueba: string;
   banco: string;
   sinCobros: string;
   registro: string;

@@ -18,6 +18,16 @@ export const es: Textos = {
   reservando: "Reservando",
   cupos: (n) => plural(n, "Queda 1 de 10 cupos", `Quedan ${n} de 10 cupos`),
   vacio: "Elige un sabotaje y reserva. También puedes reservar sin atacar.",
+  listo: "El ataque está listo. Pulsa Reservar y atacar.",
+  otraPestana: "(se abre en otra pestaña)",
+  autor: {
+    texto:
+      "Lo construyó Frander Centeno, desarrollador full stack en Costa Rica. Abierto a ofertas.",
+    cv: "Ver mi CV",
+    urlCv: "https://frandercenteno.vercel.app/cv/CV_Frander_Centeno_ES.pdf",
+  },
+  verCodigo: "Ver el código",
+  verPrueba: "Ver la prueba",
   banco: "Lo que cobró el banco",
   sinCobros: "Todavía no hay cobros.",
   registro: "Ver el registro completo",

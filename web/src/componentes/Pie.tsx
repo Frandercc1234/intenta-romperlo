@@ -1,4 +1,5 @@
 import type { Textos } from "../textos/tipos.ts";
+import { EnlaceExterno } from "./EnlaceExterno.tsx";
 
 export function Pie({ t }: { t: Textos }) {
   const enlaces = [
@@ -12,9 +13,9 @@ export function Pie({ t }: { t: Textos }) {
         <p className="max-w-[52ch]">{t.pie.legal}</p>
         <nav className="flex flex-wrap gap-x-5.5 gap-y-1">
           {enlaces.map(([nombre, url]) => (
-            <a key={url} href={url} className="inline-flex min-h-11 items-center underline">
+            <EnlaceExterno key={url} href={url!} aviso={t.otraPestana}>
               {nombre}
-            </a>
+            </EnlaceExterno>
           ))}
         </nav>
       </div>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Api } from "./api/cliente.ts";
+import { Autor } from "./componentes/Autor.tsx";
 import { ComoFunciona } from "./componentes/ComoFunciona.tsx";
 import { Encabezado } from "./componentes/Encabezado.tsx";
 import { Pausa } from "./componentes/Pausa.tsx";
@@ -28,6 +29,8 @@ export function App({ api }: { api: Api }) {
     if (sesionId && (cambio || terminada)) actualizar(sesionId);
   }, [pasoCupo, terminada, sesionId, actualizar]);
   const pausado = pausa || reserva.problema === "pausa";
+  // Desde el primer reporte, quién lo hizo se queda, también si después llega la pausa.
+  const huboReporte = useUltima(reserva.vista?.reporte ? true : undefined) ?? false;
 
   const [renovando, setRenovando] = useState(false);
   function empezarDeCero() {
@@ -49,7 +52,9 @@ export function App({ api }: { api: Api }) {
       />
       <main>
         {pausado ? (
-          <Pausa {...t.pausa} enfocar={reserva.problema === "pausa"} />
+          <Pausa {...t.pausa} enfocar={reserva.problema === "pausa"}>
+            {huboReporte && <Autor t={t} />}
+          </Pausa>
         ) : (
           <Tablero
             t={t}
@@ -57,6 +62,7 @@ export function App({ api }: { api: Api }) {
             haySesion={sesion !== null}
             cupos={sesion?.cuposDisponibles}
             renovando={renovando}
+            huboReporte={huboReporte}
             empezarDeCero={empezarDeCero}
           />
         )}

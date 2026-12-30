@@ -1,5 +1,6 @@
 import type { Sabotaje } from "@intenta-romperlo/compartido";
 import { useState } from "react";
+import { leerAtaque } from "../logica/ataque.ts";
 import { useFocoCercano } from "../hooks/useFocoCercano.ts";
 import type { useReserva } from "../hooks/useReserva.ts";
 import { comparables } from "../logica/comparacion.ts";
@@ -7,6 +8,7 @@ import { fraseDe } from "../logica/frase.ts";
 import { mensajeDe } from "../logica/mensaje.ts";
 import { comprobantes, recorrido } from "../logica/vista.ts";
 import type { Textos } from "../textos/tipos.ts";
+import { Autor } from "./Autor.tsx";
 import { Aviso } from "./Aviso.tsx";
 import { Comprobantes } from "./Comprobantes.tsx";
 import { Frase } from "./Frase.tsx";
@@ -21,20 +23,26 @@ interface Props {
   haySesion: boolean;
   cupos: number | undefined;
   renovando: boolean;
+  huboReporte: boolean;
   empezarDeCero: () => void;
 }
 
 /** El panel de sabotaje y, al lado, lo que va pasando con la reserva. */
 export function Tablero(props: Props) {
-  const { t, reserva, haySesion, cupos, renovando, empezarDeCero } = props;
-  const [elegidos, setElegidos] = useState<Sabotaje[]>(["DOBLE_CLIC"]);
-  const [sinDefensas, setSinDefensas] = useState(false);
+  const { t, reserva, haySesion, cupos, renovando, huboReporte, empezarDeCero } = props;
+  // El enlace solo prepara el panel; reservar sigue siendo una pulsación.
+  const [enlace] = useState(() => leerAtaque(location.search));
+  const [elegidos, setElegidos] = useState<Sabotaje[]>(enlace.sabotajes ?? ["DOBLE_CLIC"]);
+  const [sinDefensas, setSinDefensas] = useState(enlace.sinDefensas);
   const foco = useFocoCercano();
   const { vista, fase, ocupado, resultados } = reserva;
   // Hasta la primera respuesta de la consulta, la reserva sigue «enviándose» para la pantalla.
   const sinVista = !vista && (fase === "enviando" || fase === "siguiendo");
   const sinCupos = cupos === 0 && !ocupado;
   const problema = reserva.problema ?? (sinCupos ? "cupos" : null);
+  const preparado = enlace.sabotajes !== null || enlace.sinDefensas;
+  // Con un aviso a la vista, o sin sabotajes, no invita a pulsar «Reservar y atacar».
+  const listo = preparado && elegidos.length > 0 && !problema;
   const acciones = {
     red: reintentar,
     limite: empezarDeCero,
@@ -83,7 +91,7 @@ export function Tablero(props: Props) {
       <section {...foco} className="min-w-0" aria-labelledby="h-mira">
         <h2 id="h-mira">{t.mira}</h2>
         <Recorrido t={t} pasos={recorrido(vista, sinVista)} />
-        <Frase texto={fraseDe(t, vista, sinVista)} anuncio={mensajeDe(t, vista)} />
+        <Frase texto={fraseDe(t, vista, sinVista, listo)} anuncio={mensajeDe(t, vista)} />
         <Comprobantes t={t} cobros={comprobantes(vista)} />
         {problema && problema !== "pausa" && (
           <Aviso {...t.problemas[problema]} ocupado={renovando} alPulsar={acciones[problema]} />
@@ -101,6 +109,7 @@ export function Tablero(props: Props) {
             alReservar={reservar}
           />
         )}
+        {huboReporte && <Autor t={t} />}
         {vista && <Registro t={t} eventos={vista.eventos} />}
       </section>
     </div>

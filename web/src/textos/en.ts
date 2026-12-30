@@ -18,6 +18,16 @@ export const en: Textos = {
   reservando: "Booking",
   cupos: (n) => `${n} of 10 ${plural(n, "seat", "seats")} left`,
   vacio: "Pick a sabotage and book. You can also book without attacking.",
+  listo: "The attack is ready. Press Book and attack.",
+  otraPestana: "(opens in a new tab)",
+  autor: {
+    texto:
+      "Built by Frander Centeno, full stack developer in Costa Rica. Open to full stack roles.",
+    cv: "See my CV",
+    urlCv: "https://frandercenteno.vercel.app/cv/CV_Frander_Centeno_EN.pdf",
+  },
+  verCodigo: "See the code",
+  verPrueba: "See the test",
   banco: "What the bank charged",
   sinCobros: "No charges yet.",
   registro: "See the full log",
