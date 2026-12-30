@@ -1,0 +1,108 @@
+import type { Sabotaje } from "@intenta-romperlo/compartido";
+import { useState } from "react";
+import { useFocoCercano } from "../hooks/useFocoCercano.ts";
+import type { useReserva } from "../hooks/useReserva.ts";
+import { comparables } from "../logica/comparacion.ts";
+import { fraseDe } from "../logica/frase.ts";
+import { comprobantes, recorrido } from "../logica/vista.ts";
+import type { Textos } from "../textos/tipos.ts";
+import { Aviso } from "./Aviso.tsx";
+import { Comprobantes } from "./Comprobantes.tsx";
+import { Frase } from "./Frase.tsx";
+import { PanelSabotaje } from "./PanelSabotaje.tsx";
+import { Recorrido } from "./Recorrido.tsx";
+import { Registro } from "./Registro.tsx";
+import { Reporte } from "./Reporte.tsx";
+
+interface Props {
+  t: Textos;
+  reserva: ReturnType<typeof useReserva>;
+  haySesion: boolean;
+  cupos: number | undefined;
+  renovando: boolean;
+  empezarDeCero: () => void;
+}
+
+/** El panel de sabotaje y, al lado, lo que va pasando con la reserva. */
+export function Tablero(props: Props) {
+  const { t, reserva, haySesion, cupos, renovando, empezarDeCero } = props;
+  const [elegidos, setElegidos] = useState<Sabotaje[]>(["DOBLE_CLIC"]);
+  const [sinDefensas, setSinDefensas] = useState(false);
+  const foco = useFocoCercano();
+  const { vista, fase, ocupado, resultados } = reserva;
+  // Hasta la primera respuesta de la consulta, la reserva sigue «enviándose» para la pantalla.
+  const sinVista = !vista && (fase === "enviando" || fase === "siguiendo");
+  const sinCupos = cupos === 0 && !ocupado;
+  const problema = reserva.problema ?? (sinCupos ? "cupos" : null);
+  const acciones = {
+    red: reintentar,
+    limite: empezarDeCero,
+    cupos: empezarDeCero,
+    lento: reserva.seguirConsultando,
+  };
+
+  function reintentar() {
+    const pedido = reserva.reintentar();
+    if (!pedido) return;
+    setElegidos(pedido.sabotajes);
+    setSinDefensas(!pedido.defensas);
+  }
+
+  function mirar() {
+    if (!matchMedia("(max-width: 899px)").matches) return;
+    const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    foco.ref.current?.scrollIntoView({ behavior: quieto ? "auto" : "smooth" });
+  }
+
+  function reservar() {
+    reserva.reservar(elegidos, !sinDefensas);
+    mirar();
+  }
+
+  /** El mismo ataque que dio el reporte, con o sin defensas. */
+  function repetir(defensas: boolean) {
+    setElegidos(vista!.reserva.sabotajes);
+    setSinDefensas(!defensas);
+    reserva.repetir(defensas);
+    mirar();
+  }
+
+  return (
+    <div className="ancho grid gap-7 pt-7 pb-14 tab:grid-cols-[minmax(320px,400px)_1fr] tab:items-start tab:gap-10 tab:pt-5.5">
+      <PanelSabotaje
+        t={t}
+        elegidos={elegidos}
+        sinDefensas={sinDefensas}
+        ocupado={ocupado}
+        bloqueado={!haySesion || sinCupos || problema === "limite"}
+        cupos={cupos}
+        alCambiar={setElegidos}
+        alCambiarDefensas={() => setSinDefensas((v) => !v)}
+        alReservar={reservar}
+      />
+      <section {...foco} className="min-w-0" aria-labelledby="h-mira">
+        <h2 id="h-mira">{t.mira}</h2>
+        <Recorrido t={t} pasos={recorrido(vista, sinVista)} />
+        <Frase texto={fraseDe(t, vista, sinVista)} />
+        <Comprobantes t={t} cobros={comprobantes(vista)} />
+        {problema && problema !== "pausa" && (
+          <Aviso {...t.problemas[problema]} ocupado={renovando} alPulsar={acciones[problema]} />
+        )}
+        {vista?.reporte && (
+          <Reporte
+            t={t}
+            vista={vista}
+            lados={comparables(resultados)}
+            avisoFallo={reserva.avisoFallo}
+            encendiendo={reserva.encendiendo}
+            puedeReservar={!sinCupos && problema !== "limite" && !ocupado}
+            alEncender={reserva.encenderAvisos}
+            alRepetir={repetir}
+            alReservar={reservar}
+          />
+        )}
+        {vista && <Registro t={t} eventos={vista.eventos} />}
+      </section>
+    </div>
+  );
+}

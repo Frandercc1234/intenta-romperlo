@@ -16,8 +16,9 @@
   "scripts": {
     "lint": "eslint . && prettier --check .",
     "formato": "prettier --write .",
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p web/tsconfig.json",
     "test": "vitest run",
+    "dev": "npm run dev -w web",
     "db:crear": "npm run db:crear -w backend",
     "dev:api": "docker compose up -d --wait && npm run dev:api -w backend",
     "humo": "node backend/src/local/humo.ts",

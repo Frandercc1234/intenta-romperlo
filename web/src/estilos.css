@@ -1,0 +1,337 @@
+@import "tailwindcss";
+
+@theme {
+  --color-amarillo: #ffd60a;
+  --color-tinta: #111111;
+  --color-papel: #ffffff;
+  --color-gris: #f1f1ee;
+  --color-linea: #c9c9c2;
+  --color-tenue: #5a5a54;
+  --color-rojo: #c81e1e;
+  --color-verde: #0b7a3b;
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+  --breakpoint-medio: 700px;
+  --breakpoint-tab: 900px;
+}
+
+/* Lo que las utilidades no expresan bien: franjas, palancas, comprobantes y estados. */
+@layer base {
+  body {
+    @apply bg-papel text-tinta;
+  }
+  button {
+    cursor: pointer;
+  }
+  h1,
+  h2,
+  h3 {
+    font-stretch: 112%;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+  h2 {
+    font-size: 22px;
+  }
+  h3 {
+    font-stretch: 100%;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-tinta);
+    outline-offset: 3px;
+  }
+  footer :focus-visible {
+    outline-color: var(--color-amarillo);
+  }
+}
+
+@layer components {
+  .ancho {
+    width: min(1240px, 100% - 32px);
+    margin-inline: auto;
+  }
+  .titulo {
+    font-size: clamp(40px, 7.2vw, 88px);
+    font-stretch: 125%;
+    font-weight: 900;
+    letter-spacing: -0.035em;
+    line-height: 0.92;
+    @variant tab {
+      font-size: clamp(44px, 6.1vw, 80px);
+    }
+  }
+  .selector {
+    display: flex;
+    justify-content: flex-end;
+    gap: 4px;
+    @variant tab {
+      position: absolute;
+      top: 8px;
+      right: max(16px, (100% - 1240px) / 2);
+    }
+  }
+  .placa {
+    @apply min-w-23 rounded-[3px] bg-tinta px-2.5 py-px text-right text-2xl font-extrabold text-papel tabular-nums;
+    @variant tab {
+      @apply min-w-20 text-xl;
+      line-height: 1.35;
+    }
+  }
+
+  .franjas {
+    --franja: var(--color-amarillo);
+    padding: 10px;
+    border: 2px solid var(--color-tinta);
+    border-radius: 4px;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--franja) 0 14px,
+      var(--color-tinta) 14px 28px
+    );
+  }
+  .franjas-rojas {
+    --franja: var(--color-rojo);
+  }
+
+  .llave {
+    @apply grid min-h-11 w-full grid-cols-[1fr_68px] items-center gap-3.5 border-t-2 border-gris py-3 text-left;
+  }
+  .llave:first-of-type {
+    border-top: 0;
+  }
+  .llave-peligro {
+    border-top-color: var(--color-tinta);
+    margin-bottom: 8px;
+  }
+  .palanca {
+    @apply relative h-9.5 w-17 rounded border-2 border-tinta bg-gris transition-colors duration-200;
+  }
+  .palanca i {
+    @apply absolute top-[3px] bottom-[3px] left-[3px] w-7 rounded-sm border-2 border-tinta bg-papel transition-transform duration-200;
+  }
+  .palanca i::before {
+    content: "";
+    @apply absolute top-1/2 left-1/2 h-3 w-0.5 -translate-1/2 bg-tinta;
+    box-shadow:
+      5px 0 var(--color-tinta),
+      -5px 0 var(--color-tinta);
+  }
+  [aria-checked="true"] .palanca {
+    background: var(--color-amarillo);
+  }
+  [aria-checked="true"] .palanca i {
+    transform: translateX(30px);
+  }
+  .llave-peligro[aria-checked="true"] .palanca {
+    background: var(--color-rojo);
+  }
+  .llave-peligro[aria-checked="true"] b {
+    color: var(--color-rojo);
+  }
+
+  .boton {
+    @apply min-h-12 rounded border-2 border-tinta bg-tinta px-4.5 py-2.5 font-bold text-papel transition-colors duration-150;
+  }
+  .boton:hover:not([aria-disabled="true"]) {
+    @apply bg-amarillo text-tinta;
+  }
+  .boton-claro {
+    @apply bg-papel text-tinta;
+  }
+  .boton-claro:hover:not([aria-disabled="true"]) {
+    @apply bg-gris;
+  }
+  .boton[aria-disabled="true"],
+  .llave[aria-disabled="true"] {
+    cursor: default;
+  }
+  .boton[aria-disabled="true"] {
+    @apply border-linea bg-gris text-tenue;
+  }
+
+  .via {
+    @apply mt-4 grid rounded border-2 border-tinta;
+    @variant medio {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .via li {
+    @apply grid grid-cols-[36px_1fr_auto] items-center gap-3 border-t-2 border-tinta px-3.5 py-3 transition-colors duration-200;
+    @variant medio {
+      @apply min-h-21 grid-cols-[36px_1fr] grid-rows-[auto_1fr] items-start gap-y-0 border-t-0 border-l-2;
+    }
+  }
+  .via li:first-child {
+    @apply border-t-0 border-l-0;
+  }
+  .estado {
+    @apply text-[15px] text-tenue;
+    @variant medio {
+      grid-column: 2;
+    }
+  }
+  .ico {
+    @apply grid size-9 place-items-center rounded-full border-2 border-linea bg-papel text-linea transition-colors duration-200;
+    @variant medio {
+      grid-row: 1 / 3;
+    }
+  }
+  .ico svg {
+    @apply size-5 fill-none stroke-current stroke-[3];
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  [data-estado="curso"] {
+    @apply bg-gris;
+  }
+  [data-estado="curso"] .ico,
+  [data-estado="deshecho"] .ico {
+    @apply border-tinta text-tinta;
+  }
+  [data-estado="curso"] .estado,
+  [data-estado="mal"] .estado,
+  [data-estado="ok"] .estado,
+  [data-estado="espera"] .estado {
+    @apply text-tinta;
+  }
+  [data-estado="ok"] .ico {
+    @apply border-verde bg-verde text-papel;
+  }
+  [data-estado="mal"] .ico {
+    @apply border-rojo bg-rojo text-papel;
+  }
+  [data-estado="espera"] .ico {
+    @apply border-tinta bg-amarillo text-tinta;
+  }
+
+  .frase {
+    @apply mt-4.5 min-h-[2.6em] max-w-[44ch] text-[clamp(20px,2vw,25px)] leading-[1.3] font-semibold text-balance;
+  }
+  .frase-vacia {
+    @apply mt-0 min-h-0;
+  }
+
+  .vales {
+    @apply mt-3 flex min-h-26 flex-wrap items-start gap-3.5;
+  }
+  .vale {
+    @apply relative w-37 bg-papel px-3.5 pt-3 pb-4.5 text-sm leading-snug;
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 8px 100%;
+    animation: imprime 0.25s ease-out;
+  }
+  .vale strong {
+    @apply block text-[26px] leading-[1.1] font-extrabold tabular-nums;
+  }
+  .vale .hora {
+    @apply font-mono text-[13px] text-tenue;
+  }
+  .vale .marca {
+    @apply mt-1 block font-bold;
+  }
+  .vale[data-marca="deMas"] :is(strong, .marca),
+  .vale[data-marca="sinDevolver"] :is(strong, .marca) {
+    @apply text-rojo;
+  }
+  .vale[data-marca="devuelto"] strong {
+    @apply text-tenue line-through decoration-[3px];
+  }
+  .vale[data-marca="devuelto"] .marca {
+    @apply text-verde;
+  }
+
+  .reporte {
+    @apply mt-4.5 rounded border-2 border-l-14 border-tinta px-5 pt-4.5 pb-5;
+  }
+  .reporte[data-tono="ok"] {
+    border-left-color: var(--color-verde);
+  }
+  .reporte[data-tono="mal"] {
+    border-left-color: var(--color-rojo);
+  }
+  .reporte[data-tono="espera"] {
+    border-left-color: var(--color-amarillo);
+  }
+  .dicho {
+    @apply text-[clamp(24px,2.7vw,34px)] leading-[1.12] font-extrabold tracking-[-0.02em] text-balance;
+    font-stretch: 108%;
+  }
+
+  .comparacion {
+    @apply mt-5 w-full border-collapse;
+  }
+  .comparacion caption {
+    @apply mb-1.5 text-left font-bold;
+  }
+  .comparacion :is(th, td) {
+    @apply border-t-2 border-gris py-2 pr-2.5 text-left align-top font-medium;
+  }
+  .comparacion thead :is(th, td) {
+    @apply border-t-0 border-b-2 border-tinta font-bold;
+  }
+  .cifra {
+    @apply text-[19px] font-extrabold tabular-nums;
+  }
+
+  .registro {
+    @apply mt-4.5;
+  }
+  .registro summary {
+    @apply flex min-h-11 cursor-pointer items-center gap-2 font-bold;
+    list-style: none;
+  }
+  .registro summary::-webkit-details-marker {
+    display: none;
+  }
+  .registro summary::before {
+    content: "+";
+    @apply grid size-5.5 place-items-center rounded-[3px] border-2 border-tinta leading-none;
+  }
+  .registro[open] summary::before {
+    content: "\2212";
+  }
+  .registro ol {
+    @apply max-h-65 overflow-auto border-t-2 border-tinta;
+  }
+  .registro li {
+    @apply grid grid-cols-[84px_1fr] gap-2.5 border-b-2 border-gris py-2 text-[15px];
+  }
+  .registro time {
+    @apply font-mono text-sm text-tenue;
+  }
+
+  .ruta {
+    @apply mt-10 grid gap-6.5;
+    @variant tab {
+      grid-template-columns: repeat(5, 1fr);
+    }
+  }
+  .ruta li {
+    @apply relative rounded border-2 border-tinta bg-papel px-3.5 py-3;
+  }
+  .ruta li + li::before {
+    content: "";
+    @apply absolute -top-7 left-7 h-6.5 w-0.5 bg-tinta;
+    @variant tab {
+      @apply top-1/2 -left-7 h-0.5 w-6.5;
+    }
+  }
+}
+
+@keyframes imprime {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(-6px);
+  }
+  to {
+    clip-path: inset(0);
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -32,4 +32,10 @@ npm run dev:api
 npm run humo:local
 ```
 
+La web va en otra terminal, con `dev:api` corriendo, en http://localhost:5173:
+
+```
+npm run dev
+```
+
 Las skills del proyecto se restauran con `npx skills experimental_install`.

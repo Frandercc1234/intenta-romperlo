@@ -9,5 +9,6 @@ export default defineConfig(
   js.configs.recommended,
   tseslint.configs.recommended,
   { languageOptions: { globals: globals.node } },
+  { files: ["web/src/**"], languageOptions: { globals: globals.browser } },
   prettier,
 );

@@ -7,5 +7,6 @@
     "*/pruebas/**/*",
     "infra/bin/**/*",
     "infra/lib/**/*"
-  ]
+  ],
+  "exclude": ["web"]
 }
