@@ -1,0 +1,21 @@
+version: 1
+applications:
+  - appRoot: web
+    frontend:
+      # Los workspaces se instalan y construyen desde la raíz del repo.
+      buildPath: /
+      phases:
+        preBuild:
+          commands:
+            # Sin esta variable la web publicada apuntaría a localhost.
+            - 'case "$VITE_API_URL" in https://*) ;; *) echo "Falta VITE_API_URL con https"; exit 1 ;; esac'
+            - nvm install 24
+            - nvm use 24
+            - npm ci
+        build:
+          commands:
+            - npm run build -w web
+      artifacts:
+        baseDirectory: web/dist
+        files:
+          - "**/*"
