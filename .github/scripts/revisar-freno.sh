@@ -16,6 +16,7 @@ credenciales=$(aws sts assume-role \
   --output text)
 read -r AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN <<<"$credenciales"
 export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
+echo "::add-mask::$AWS_ACCESS_KEY_ID"
 echo "::add-mask::$AWS_SECRET_ACCESS_KEY"
 echo "::add-mask::$AWS_SESSION_TOKEN"
 

@@ -50,14 +50,15 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
+          # Ninguna caché en el trabajo que entra a AWS.
+          package-manager-cache: false
       # Sin scripts de instalación: este trabajo puede pedir el token de AWS.
       - run: npm ci --ignore-scripts
-      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
-        with:
-          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
-          aws-region: us-east-2
-          allowed-account-ids: ${{ secrets.AWS_ACCOUNT_ID }}
-          mask-aws-account-id: true
+      - name: Entrar a AWS con OIDC
+        env:
+          AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+          AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
+        run: bash .github/scripts/entrar-aws.sh
       - run: bash .github/scripts/revisar-freno.sh
       # Solo este stack: el del rol de GitHub se despliega a mano.
       - run: >-

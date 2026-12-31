@@ -57,5 +57,7 @@ nada entra a `main` sin pull request y CI.
 Con el freno puesto, el flujo falla antes de desplegar. Después de `npm run freno:quitar`, se repite
 desde Actions con "Re-run failed jobs".
 
+GitHub apaga la prueba diaria tras 60 días sin actividad en el repo; se reactiva desde Actions.
+
 GitHub necesita los secretos `AWS_ROLE_ARN`, `AWS_ACCOUNT_ID` y `CORREO_ALERTAS`, y las variables
 `WEB_ORIGIN` y `E2E_URL`.
