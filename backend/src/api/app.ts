@@ -33,7 +33,7 @@ const fallo = (c: Context, codigo: CodigoError) =>
 /** El id de sesión se revisa en la ruta: si no es un UUID es un 404, no un 400. */
 const cuerpoReserva = esquema.extend({ sesionId: z.string() });
 
-/** La API. CORS lo pone API Gateway en AWS y el servidor local en local, no esta función. */
+/** La API. Las cabeceras CORS las pone API Gateway en AWS y el servidor local en local. */
 export function crearApp({ datos, cola, ahora }: Dependencias) {
   const app = new Hono();
 
@@ -41,6 +41,8 @@ export function crearApp({ datos, cola, ahora }: Dependencias) {
     await next();
     c.res.headers.set("Cache-Control", "no-store");
   });
+  // En AWS la consulta previa del navegador llega hasta acá y exige un 2xx.
+  app.options("*", (c) => c.body(null, 204));
   app.use(bodyLimit({ maxSize: 2048, onError: (c) => fallo(c, "ENTRADA_INVALIDA") }));
   // Nunca salen trazas ni mensajes internos.
   app.onError((error, c) => {
