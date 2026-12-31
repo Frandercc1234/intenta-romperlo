@@ -58,7 +58,7 @@ export const es: Textos = {
   comprobante: {
     numero: (n) => `Cobro ${n}`,
     cobrado: "Cobrado",
-    deMas: "De mas",
+    deMas: "De más",
     sinDevolver: "Sin devolver",
     devuelto: "Devuelto",
   },
