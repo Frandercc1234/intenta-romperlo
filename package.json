@@ -23,6 +23,7 @@
     "dev:api": "docker compose up -d --wait && npm run dev:api -w backend",
     "humo": "node backend/src/local/humo.ts",
     "humo:local": "node backend/src/local/humo.ts http://localhost:3000",
+    "freno:quitar": "node backend/src/freno/comando.ts",
     "e2e": "npm run e2e -w e2e --",
     "e2e:prod": "npm run e2e:prod -w e2e --"
   },

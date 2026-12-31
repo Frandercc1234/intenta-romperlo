@@ -29,6 +29,12 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build -w web
+      # Las pruebas de infra van en `npm test`. Synth no usa AWS: ni credenciales ni cuenta.
+      - run: npm run cdk -w infra -- synth --quiet
+        env:
+          CORREO_ALERTAS: alertas@example.com
+          WEB_ORIGIN: https://demo.example.com
+          CDK_DISABLE_CLI_TELEMETRY: "true"
 
   integracion:
     runs-on: ubuntu-latest

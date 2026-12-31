@@ -50,3 +50,7 @@ npx playwright install chromium
 npm run e2e
 npm run e2e:prod
 ```
+
+## Infraestructura
+
+AWS CDK, en [infra/](infra/README.md). `synth` y sus pruebas corren sin cuenta de AWS.
