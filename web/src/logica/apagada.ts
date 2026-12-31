@@ -2,9 +2,9 @@ import { ErrorApi, type Api } from "../api/cliente.ts";
 
 const INTENTOS = 3;
 
-/** El navegador no dio ninguna respuesta: sin red, API apagada o petición colgada. */
+/** El navegador rechazó la petición sin dar respuesta: sin red o API apagada. No por plazo. */
 export const sinRespuesta = (error: unknown) =>
-  error instanceof ErrorApi && error.estado === undefined;
+  error instanceof ErrorApi && error.estado === undefined && !error.agotada;
 
 /**
  * Con el freno puesto, la API contesta sin las cabeceras CORS y el navegador lo ve como un fallo

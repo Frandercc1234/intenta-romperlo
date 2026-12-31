@@ -29,6 +29,7 @@ const pulsar = async (nombre: string) => {
 const texto = () => document.body.textContent!;
 const titulo = () => screen.queryByRole("heading", { name: "La demo está en pausa" });
 const PAUSADA = "La demo se pausó. Arriba está lo último que se leyó de tu reserva.";
+const SIN_LEER = "La demo se pausó. Tu reserva se envió, pero no se alcanzó a leer su estado.";
 
 async function abrir(api: ApiFalsa) {
   render(<App api={api} />);
@@ -140,7 +141,8 @@ describe("con una reserva en curso", () => {
     await pulsar("Reservar y atacar");
     await pasar(10_000);
 
-    expect(texto()).toContain(PAUSADA);
+    expect(texto()).toContain(SIN_LEER);
+    expect(texto()).not.toContain(PAUSADA);
     expect(texto()).not.toContain("En curso");
     expect(texto()).not.toContain("Elige un sabotaje y reserva.");
   });
@@ -244,5 +246,89 @@ describe("el video de respaldo", () => {
     expect(video()!.getAttribute("aria-label")).toContain("Video");
     const descripcion = document.getElementById(video()!.getAttribute("aria-describedby")!);
     expect(descripcion!.textContent).toContain("6 veces");
+  });
+});
+
+describe("hallazgos de la revisión", () => {
+  const enEspera = confirmada({
+    sabotajes: ["AVISOS_APAGADOS"],
+    pasos: { cupo: "HECHO", cobro: "HECHO", guia: "HECHO", aviso: "EN_ESPERA" },
+    reporte: { avisoEnviado: false },
+  });
+
+  async function pausadaAlEncender(api: ApiFalsa) {
+    api.verReserva.mockResolvedValue(enEspera);
+    await abrir(api);
+    await pulsar("Reservar y atacar");
+    apagar(api);
+    await pulsar("Encender avisos");
+    await pasar(10_000);
+    expect(texto()).toContain(PAUSADA);
+  }
+
+  it("tras pausarse al encender avisos, volver a consultar sí consulta", async () => {
+    const api = apiFalsa();
+    await pausadaAlEncender(api);
+    const antes = api.verReserva.mock.calls.length;
+
+    await pulsar("Volver a consultar");
+    await pasar(10_000);
+
+    expect(api.verReserva.mock.calls.length).toBeGreaterThan(antes);
+    expect(texto()).toContain(PAUSADA);
+  });
+
+  it("si al encender de nuevo hay una respuesta de error, ya no dice que está en pausa", async () => {
+    const api = apiFalsa();
+    await pausadaAlEncender(api);
+    api.verReserva.mockResolvedValue(enEspera);
+    api.encenderAvisos.mockRejectedValue(new ErrorApi(503));
+
+    await pulsar("Encender avisos");
+    await pasar(2000);
+
+    expect(texto()).not.toContain(PAUSADA);
+  });
+
+  it("desde «sin cupos», el foco llega al título de la pausa", async () => {
+    const api = apiFalsa();
+    api.crearSesion.mockResolvedValue({ sesionId: "s1", cuposDisponibles: 0 });
+    await abrir(api);
+    apagar(api);
+
+    await pulsar("Empezar de cero");
+    await pasar(10_000);
+
+    expect(document.activeElement).toBe(titulo());
+  });
+
+  it("sin defensas y en pausa no dice que está contando el daño", async () => {
+    const api = apiFalsa();
+    api.verReserva.mockResolvedValue(
+      vista({ defensas: false, estado: "CANCELADA", eventos: ["RESERVA_ABANDONADA"] }),
+    );
+    await abrir(api);
+    await pulsar("Reservar y atacar");
+    expect(texto()).toContain("Contando el daño.");
+    apagar(api);
+
+    await pasar(10_000);
+
+    expect(texto()).toContain(PAUSADA);
+    expect(texto()).not.toContain("Contando el daño.");
+  });
+
+  it("una red muy lenta, que agota el plazo, no es la pausa", async () => {
+    const api = apiFalsa();
+    await abrir(api);
+    const agotada = new ErrorApi(undefined, undefined, true);
+    api.reservar.mockRejectedValue(agotada);
+    api.leerSesion.mockRejectedValue(agotada);
+
+    await pulsar("Reservar y atacar");
+    await pasar(10_000);
+
+    expect(texto()).toContain("No pude conectar. Intenta de nuevo.");
+    expect(titulo()).toBeNull();
   });
 });

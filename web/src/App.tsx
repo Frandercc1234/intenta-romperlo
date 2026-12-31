@@ -30,7 +30,7 @@ export function App({ api }: { api: Api }) {
     const cambio = pasoCupo !== undefined && pasoCupo !== "PENDIENTE";
     if (sesionId && (cambio || terminada)) actualizar(sesionId);
   }, [pasoCupo, terminada, sesionId, actualizar]);
-  const pausado = pausa || reserva.problema === "pausa";
+  const pausado = pausa !== null || reserva.problema === "pausa";
   // Desde el primer reporte, quién lo hizo se queda, también si después llega la pausa.
   const huboReporte = useUltima(reserva.vista?.reporte ? true : undefined) ?? false;
 
@@ -56,7 +56,7 @@ export function App({ api }: { api: Api }) {
       />
       <main>
         {pausado ? (
-          <Pausa {...t.pausa} enfocar={reserva.problema !== null}>
+          <Pausa {...t.pausa} enfocar={pausa === "accion" || reserva.problema === "pausa"}>
             {huboReporte && <Autor t={t} />}
           </Pausa>
         ) : (

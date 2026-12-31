@@ -95,12 +95,17 @@ export function Tablero(props: Props) {
         <Recorrido t={t} pasos={recorrido(vista, sinVista, pausada)} />
         <Frase
           // En pausa y sin ninguna lectura no hay nada que contar.
-          texto={pausada && !vista ? "" : fraseDe(t, vista, sinVista, listo)}
+          texto={pausada && !vista ? "" : fraseDe(t, vista, sinVista, listo, pausada)}
           anuncio={mensajeDe(t, vista)}
         />
         <Comprobantes t={t} cobros={comprobantes(vista)} />
         {problema && problema !== "pausa" && (
-          <Aviso {...t.problemas[problema]} ocupado={renovando} alPulsar={acciones[problema]} />
+          <Aviso
+            // Sin ninguna lectura no hay «último estado» del que hablar.
+            {...t.problemas[pausada && !vista ? "pausadaSinLeer" : problema]}
+            ocupado={renovando}
+            alPulsar={acciones[problema]}
+          />
         )}
         {vista?.reporte && (
           <Reporte

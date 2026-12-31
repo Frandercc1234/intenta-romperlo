@@ -82,3 +82,10 @@ describe("sondeo de la API", () => {
     await expect(crearApi("http://api", pedir).alcanzable()).resolves.toBe(false);
   });
 });
+
+it("marca las peticiones que agotan el plazo", async () => {
+  const pedir = vi.fn<typeof fetch>(async () => {
+    throw new DOMException("plazo", "TimeoutError");
+  });
+  await expect(crearApi("http://api", pedir).contador()).rejects.toMatchObject({ agotada: true });
+});

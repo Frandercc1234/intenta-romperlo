@@ -130,6 +130,10 @@ export const en: Textos = {
     limite: { texto: "You used your 20 attempts.", boton: "Start over" },
     cupos: { texto: "This tour has no seats left.", boton: "Start over" },
     lento: { texto: "This is taking longer than usual.", boton: "Check again" },
+    pausadaSinLeer: {
+      texto: "The demo was paused. Your booking was sent, but we could not read its state.",
+      boton: "Check again",
+    },
     pausada: {
       texto: "The demo was paused. Above is the last state we read from your booking.",
       boton: "Check again",

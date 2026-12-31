@@ -69,7 +69,7 @@ export interface Textos {
     avisos: { ok: string; espera: string; mal: string; no: string };
   };
   problemas: Record<
-    "red" | "limite" | "cupos" | "lento" | "pausada",
+    "red" | "limite" | "cupos" | "lento" | "pausada" | "pausadaSinLeer",
     { texto: string; boton: string }
   >;
   pausa: { titulo: string; texto: string; video: { nombre: string; texto: string } };

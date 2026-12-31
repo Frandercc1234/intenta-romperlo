@@ -7,13 +7,14 @@ const almacen = () => sessionStorage;
 
 export function useSesion(api: Api) {
   const [sesion, setSesion] = useState<Sesion | null>(null);
-  const [pausa, setPausa] = useState(false);
+  // De dónde salió la pausa: al cargar, o tras una pulsación con la web ya abierta.
+  const [pausa, setPausa] = useState<null | "carga" | "accion">(null);
   // StrictMode monta dos veces: con la promesa guardada se crea una sola sesión.
   const abriendo = useRef<Promise<Sesion | null>>(null);
 
   useEffect(() => {
     abriendo.current ??= abrirSesion(api, almacen, esperar);
-    void abriendo.current.then((abierta) => (abierta ? setSesion(abierta) : setPausa(true)));
+    void abriendo.current.then((abierta) => (abierta ? setSesion(abierta) : setPausa("carga")));
   }, [api]);
 
   const renovar = useCallback(async () => {
@@ -41,7 +42,7 @@ export function useSesion(api: Api) {
     [api],
   );
 
-  const pausar = useCallback(() => setPausa(true), []);
+  const pausar = useCallback(() => setPausa("accion"), []);
 
   return { sesion, pausa, pausar, renovar, actualizar };
 }

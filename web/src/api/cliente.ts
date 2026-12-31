@@ -48,11 +48,14 @@ export interface Api {
 export class ErrorApi extends Error {
   readonly estado: number | undefined;
   readonly codigo: CodigoError | undefined;
+  /** La petición se cortó por plazo: es lentitud, no un rechazo. */
+  readonly agotada: boolean;
 
-  constructor(estado?: number, codigo?: CodigoError) {
+  constructor(estado?: number, codigo?: CodigoError, agotada = false) {
     super(codigo ?? String(estado ?? "sin respuesta"));
     this.estado = estado;
     this.codigo = codigo;
+    this.agotada = agotada;
   }
 }
 
@@ -68,8 +71,9 @@ export function crearApi(base: string, pedir: typeof fetch = fetch): Api {
         signal: AbortSignal.timeout(PLAZO_MS),
         ...extra,
       });
-    } catch {
-      throw new ErrorApi();
+    } catch (error) {
+      const agotada = error instanceof Error && error.name === "TimeoutError";
+      throw new ErrorApi(undefined, undefined, agotada);
     }
     // API Gateway puede responder con un cuerpo que no es el de la API.
     const cuerpo = await respuesta.json().catch(() => undefined);

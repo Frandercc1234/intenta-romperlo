@@ -8,6 +8,8 @@ export function fraseDe(
   enviando: boolean,
   /** El ataque llegó preparado en el enlace y el botón se puede pulsar. */
   listo: boolean,
+  /** Ya no se consulta: no se promete nada en marcha. */
+  detenido = false,
 ): string {
   if (!vista) return enviando ? "" : listo ? t.listo : t.vacio;
   const { reserva, eventos, reporte } = vista;
@@ -15,7 +17,7 @@ export function fraseDe(
   const cerrada =
     reserva.estado === "CANCELADA" ||
     (reserva.estado === "CONFIRMADA" && reserva.pasos.aviso.estado !== "PENDIENTE");
-  if (!reserva.defensas && cerrada) return t.contando;
+  if (!reserva.defensas && cerrada && !detenido) return t.contando;
   const ultimo = eventos.at(-1);
   return ultimo ? t.eventos[ultimo.codigo](ultimo.intento ?? 1) : "";
 }

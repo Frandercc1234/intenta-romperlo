@@ -118,10 +118,11 @@ export function useReserva({ api, sesionId, renovarSesion, prueba }: Opciones) {
     } catch (error) {
       const pausada = await seApago(error);
       if (mio !== turno.current) return;
+      // En pausa se vuelve a «siguiendo», para que «Volver a consultar» consulte de verdad.
       cambiar(
         pausada
-          ? { encendiendo: false, problema: "pausada" }
-          : { encendiendo: false, avisoFallo: true },
+          ? { encendiendo: false, problema: "pausada", fase: "siguiendo" }
+          : { encendiendo: false, avisoFallo: true, problema: null },
       );
     }
   }
