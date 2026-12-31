@@ -95,7 +95,7 @@ export async function correr(mundo: Mundo, { entregas = 1 } = {}) {
   }
 }
 
-/** Lo que hará la API en el paso 6 al encender los avisos. */
+/** Lo que hace la API al encender los avisos. */
 export async function encenderAvisos(mundo: Mundo, reservaId: string) {
   await mundo.datos.doc.send(
     new UpdateCommand({

@@ -11,7 +11,7 @@ const capacidad = (ReadCapacityUnits: number, WriteCapacityUnits: number) => ({
   WriteCapacityUnits,
 });
 
-/** Para local y pruebas. En AWS la tabla la crea CDK (paso 11). */
+/** Para local y pruebas. En AWS la tabla la crea CDK, no esta función. */
 export async function crearTabla({ doc, tabla }: Datos): Promise<void> {
   await doc.send(
     new CreateTableCommand({

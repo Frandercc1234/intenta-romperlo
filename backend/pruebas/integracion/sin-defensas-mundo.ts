@@ -1,4 +1,4 @@
-/** Lo que las pruebas sin defensas agregan al mundo de la parte A, sin cambiarlo. */
+/** Lo que las pruebas sin defensas agregan al mundo con defensas, sin cambiarlo. */
 import { randomUUID } from "node:crypto";
 import type { Sabotaje } from "@intenta-romperlo/compartido";
 import { crearReserva } from "../../src/datos/reservas.ts";
