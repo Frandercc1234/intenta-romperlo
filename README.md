@@ -25,7 +25,7 @@ npm run test:integracion -w backend
 ## Modo local
 
 `dev:api` levanta DynamoDB Local, la API, el worker y el proveedor en http://localhost:3000.
-`humo:local`, en otra terminal, corre los 8 casos de la sección 13 contra esa API.
+`humo:local`, en otra terminal, corre contra esa API los 8 casos: sin sabotaje y cada sabotaje, con y sin defensas.
 
 ```
 npm run dev:api
@@ -48,5 +48,3 @@ npx playwright install chromium
 npm run e2e
 npm run e2e:prod
 ```
-
-Las skills del proyecto se restauran con `npx skills experimental_install`.

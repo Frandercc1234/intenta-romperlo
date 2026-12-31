@@ -19,7 +19,7 @@ export interface Caso {
   nombre: string;
   sabotajes: Sabotaje[];
   defensas: boolean;
-  /** Lo que tiene que dar, según la sección 13. */
+  /** Lo que tiene que dar este caso. */
   igual: Partial<Obtenido>;
   minimo?: Partial<Record<"peticionesRepetidas" | "duracionMs", number>>;
 }

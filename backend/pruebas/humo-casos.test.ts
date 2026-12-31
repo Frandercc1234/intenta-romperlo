@@ -15,7 +15,7 @@ const bien: Obtenido = {
   duracionMs: 3000,
 };
 
-/** Lo que dice la sección 13 para cada caso. */
+/** El resultado que tiene que dar cada caso. */
 const ESPERADO: Record<string, Partial<Obtenido>> = {
   "sin sabotaje, con defensas": {},
   "DOBLE_CLIC, con defensas": { peticionesRepetidas: 1 },
@@ -49,7 +49,7 @@ describe("casos de la prueba de humo", () => {
     expect(CASOS.map((c) => c.nombre)).toEqual(Object.keys(ESPERADO));
   });
 
-  it.each(Object.keys(ESPERADO))("%s: acepta lo que dice la sección 13", (nombre) => {
+  it.each(Object.keys(ESPERADO))("%s: acepta el resultado esperado", (nombre) => {
     const caso = CASOS.find((c) => c.nombre === nombre)!;
 
     expect(revisar(caso, { ...bien, ...ESPERADO[nombre] })).toEqual([]);

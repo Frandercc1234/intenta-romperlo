@@ -25,7 +25,7 @@ describe("cliente HTTP", () => {
     });
   });
 
-  it("usa las rutas de la sección 8", async () => {
+  it("usa las rutas de la API", async () => {
     const { api, pedir } = con(200, {});
 
     await api.crearSesion();
