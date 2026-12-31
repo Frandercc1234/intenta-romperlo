@@ -44,3 +44,20 @@ pararlo, desactiva el disparador de la cola:
 aws lambda list-event-source-mappings --region us-east-2
 aws lambda update-event-source-mapping --region us-east-2 --uuid <UUID> --no-enabled
 ```
+
+## Despliegue continuo
+
+`.github/workflows/deploy.yml` corre cuando el CI de un push a `main` queda en verde. Despliega ese
+commit, solo `IntentaRomperlo`, y después corre las pruebas contra la web publicada.
+
+`IntentaRomperloDespliegue` se despliega a mano: el flujo no lo toca. Ojo: el rol de GitHub llega a
+los roles de `cdk bootstrap`, que pueden cambiar cualquier cosa de la cuenta. Lo que protege es que
+nada entra a `main` sin pull request y CI.
+
+Con el freno puesto, el flujo falla antes de desplegar. Después de `npm run freno:quitar`, se repite
+desde Actions con "Re-run failed jobs".
+
+GitHub apaga la prueba diaria tras 60 días sin actividad en el repo; se reactiva desde Actions.
+
+GitHub necesita los secretos `AWS_ROLE_ARN`, `AWS_ACCOUNT_ID` y `CORREO_ALERTAS`, y las variables
+`WEB_ORIGIN` y `E2E_URL`.
