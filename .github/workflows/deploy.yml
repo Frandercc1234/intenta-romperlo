@@ -1,0 +1,75 @@
+name: Deploy
+
+# Corre cuando termina el CI. Siempre usa este archivo tal como está en main.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Nunca se corta a la mitad ni corren dos a la vez. Las corridas que no van a desplegar
+# usan un grupo propio, para que no desplacen a un despliegue en espera.
+concurrency:
+  group: >-
+    ${{ github.event.workflow_run.conclusion == 'success' &&
+    github.event.workflow_run.event == 'push' && 'deploy' || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  desplegar:
+    # `branches: [main]` también deja pasar un PR de un fork cuya rama se llame main:
+    # por eso se exige un push de este mismo repo.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      # Repetir un CI viejo no debe devolver producción atrás.
+      - name: Comprobar que sigue siendo la punta de main
+        env:
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          punta=$(git ls-remote "https://github.com/$GITHUB_REPOSITORY" refs/heads/main | cut -f1)
+          if [ "$punta" != "$COMMIT" ]; then
+            echo "::error::main ya avanzó: este commit no se despliega."
+            exit 1
+          fi
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # Sin scripts de instalación: este trabajo puede pedir el token de AWS.
+      - run: npm ci --ignore-scripts
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: us-east-2
+          allowed-account-ids: ${{ secrets.AWS_ACCOUNT_ID }}
+          mask-aws-account-id: true
+      - run: bash .github/scripts/revisar-freno.sh
+      # Solo este stack: el del rol de GitHub se despliega a mano.
+      - run: >-
+          npm run cdk -w infra -- deploy IntentaRomperlo
+          --exclusively --require-approval never
+        env:
+          CORREO_ALERTAS: ${{ secrets.CORREO_ALERTAS }}
+          WEB_ORIGIN: ${{ vars.WEB_ORIGIN }}
+          CDK_DISABLE_CLI_TELEMETRY: "true"
+
+  produccion:
+    needs: desplegar
+    uses: ./.github/workflows/e2e-prod.yml
+    with:
+      commit: ${{ github.event.workflow_run.head_sha }}
