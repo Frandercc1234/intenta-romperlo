@@ -150,7 +150,7 @@ describe("gasto y alarmas", () => {
   const [temaFreno] = uno("AWS::SNS::Topic", "TemaFreno");
   const [temaAlertas] = uno("AWS::SNS::Topic", "TemaAlertas");
 
-  it("3 USD sin créditos: correo al 50 % y freno al 100, 200 y 300 %", () => {
+  it("3 USD sin créditos: correo al 50 %, y freno con correo al 100, 200 y 300 %", () => {
     const [, { Properties, DependsOn }] = uno("AWS::Budgets::Budget");
     const avisos = Properties.NotificationsWithSubscribers.map(
       (n: { Notification: Record<string, unknown>; Subscribers: unknown[] }) => [
@@ -162,7 +162,7 @@ describe("gasto y alarmas", () => {
       ],
     );
     const correo = [{ SubscriptionType: "EMAIL", Address: ENTORNO.CORREO_ALERTAS }];
-    const freno = [{ SubscriptionType: "SNS", Address: { Ref: temaFreno } }];
+    const freno = [{ SubscriptionType: "SNS", Address: { Ref: temaFreno } }, ...correo];
 
     expect(Properties.Budget).toEqual({
       BudgetType: "COST",
@@ -223,6 +223,22 @@ describe("gasto y alarmas", () => {
     for (const [, alarma] of deTipo("AWS::CloudWatch::Alarm")) {
       expect(alarma.Properties.AlarmActions).toEqual([{ Ref: temaAlertas }]);
     }
+  });
+
+  it("avisa si el freno falla", () => {
+    const [freno] = uno("AWS::Lambda::Function", "Freno");
+
+    app.hasResourceProperties("AWS::CloudWatch::Alarm", {
+      MetricName: "Errors",
+      Namespace: "AWS/Lambda",
+      Dimensions: [{ Name: "FunctionName", Value: { Ref: freno } }],
+      Statistic: "Sum",
+      Period: 300,
+      EvaluationPeriods: 1,
+      ComparisonOperator: "GreaterThanThreshold",
+      Threshold: 0,
+      AlarmActions: [{ Ref: temaAlertas }],
+    });
   });
 
   it("avisa si trabajo-dlq tiene mensajes", () => {

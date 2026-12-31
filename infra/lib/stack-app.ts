@@ -85,7 +85,7 @@ export class StackApp extends Stack {
     );
 
     crearPresupuesto(this, config.correoAlertas, freno);
-    crearAlarmas(this, config.correoAlertas, { muertos, worker });
+    crearAlarmas(this, config.correoAlertas, { muertos, worker, freno });
 
     new CfnOutput(this, "ApiUrl", { value: http.apiEndpoint });
     new CfnOutput(this, "ApiId", { value: http.apiId });

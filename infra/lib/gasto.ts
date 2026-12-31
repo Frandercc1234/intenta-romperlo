@@ -16,7 +16,7 @@ import { Construct } from "constructs";
 
 export const INVOCACIONES_MAXIMAS_DIA = 20_000;
 
-/** El presupuesto de 3 USD: correo al 50 % y freno al 100, 200 y 300 %. */
+/** El presupuesto de 3 USD: correo al 50 %, y freno con correo al 100, 200 y 300 %. */
 export function crearPresupuesto(ambito: Construct, correo: string, freno: IFunction): void {
   const tema = new Topic(ambito, "TemaFreno");
   tema.addSubscription(new LambdaSubscription(freno));
@@ -32,14 +32,16 @@ export function crearPresupuesto(ambito: Construct, correo: string, freno: IFunc
     }),
   );
 
-  const alPasar = (threshold: number, subscriptionType: "EMAIL" | "SNS", address: string) => ({
+  const porCorreo = { subscriptionType: "EMAIL", address: correo };
+  const alFreno = { subscriptionType: "SNS", address: tema.topicArn };
+  const alPasar = (threshold: number, subscribers: (typeof porCorreo)[]) => ({
     notification: {
       notificationType: "ACTUAL",
       comparisonOperator: "GREATER_THAN",
       threshold,
       thresholdType: "PERCENTAGE",
     },
-    subscribers: [{ subscriptionType, address }],
+    subscribers,
   });
   const presupuesto = new CfnBudget(ambito, "Presupuesto", {
     budget: {
@@ -50,8 +52,8 @@ export function crearPresupuesto(ambito: Construct, correo: string, freno: IFunc
       costTypes: { includeCredit: false },
     },
     notificationsWithSubscribers: [
-      alPasar(50, "EMAIL", correo),
-      ...[100, 200, 300].map((porciento) => alPasar(porciento, "SNS", tema.topicArn)),
+      alPasar(50, [porCorreo]),
+      ...[100, 200, 300].map((porciento) => alPasar(porciento, [alFreno, porCorreo])),
     ],
   });
   // AWS comprueba al crear el presupuesto que puede publicar en el tema.
@@ -65,7 +67,7 @@ export function crearPresupuesto(ambito: Construct, correo: string, freno: IFunc
 export function crearAlarmas(
   ambito: Construct,
   correo: string,
-  { muertos, worker }: { muertos: IQueue; worker: IFunction },
+  { muertos, worker, freno }: { muertos: IQueue; worker: IFunction; freno: IFunction },
 ): void {
   const tema = new Topic(ambito, "TemaAlertas");
   // Con `EmailSubscription` el correo acabaría en el id del recurso, que se ve en los registros.
@@ -86,6 +88,12 @@ export function crearAlarmas(
       })
       .addAlarmAction(new SnsAction(tema));
 
+  alarma(
+    "AlarmaFreno",
+    freno.metricErrors({ statistic: Stats.SUM }),
+    0,
+    "La función freno falló: la API puede seguir encendida. Revisa el gasto.",
+  );
   alarma(
     "AlarmaMuertos",
     muertos.metricApproximateNumberOfMessagesVisible({ statistic: Stats.MAXIMUM }),
