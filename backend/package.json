@@ -9,6 +9,7 @@
     "dev:api": "node src/local/dev-api.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-apigatewayv2": "^3.1200.0",
     "@aws-sdk/client-dynamodb": "^3.1199.0",
     "@aws-sdk/client-lambda": "^3.1199.0",
     "@aws-sdk/client-sqs": "^3.1199.0",
