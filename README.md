@@ -1,5 +1,7 @@
 # Intenta romperlo
 
+[![CI](https://github.com/Frandercc1234/intenta-romperlo/actions/workflows/ci.yml/badge.svg)](https://github.com/Frandercc1234/intenta-romperlo/actions/workflows/ci.yml)
+
 Demo pública de reservas que el visitante sabotea: doble clic, cobro sin respuesta y avisos
 apagados. Los pagos y el tour son simulados. Los fallos ocurren en el servidor.
 
