@@ -138,6 +138,11 @@ export const en: Textos = {
   pausa: {
     titulo: "The demo is paused",
     texto: "Booking is not available right now. See below how it defends itself.",
+    video: {
+      nombre: "Video of the demo running",
+      texto:
+        "A 40 second video with no sound. With a double click and a killed payment, the system without defenses charges 6 times and books nothing. With defenses, the same attack charges once and returns the money.",
+    },
   },
   como: {
     titulo: "How it defends itself",

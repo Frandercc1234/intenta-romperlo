@@ -74,3 +74,39 @@ test("sin internet con una reserva en curso, sigue al volver la red", async ({ p
 
   await verReporte(page, MENSAJES.devuelto);
 });
+
+/** Lo que se usa del elemento; aquí no están los tipos del DOM. */
+interface Video {
+  muted: boolean;
+  currentTime: number;
+  duration: number;
+  play(): Promise<void>;
+}
+
+test("el video de respaldo solo se pide en la pausa, y se puede reproducir", async ({ page }) => {
+  const pedidos: string[] = [];
+  page.on("request", (pedido) => {
+    const { pathname } = new URL(pedido.url());
+    if (pathname.startsWith("/demo.")) pedidos.push(pathname);
+  });
+  await abrir(page);
+  expect(pedidos).toEqual([]);
+
+  await apagarApi(page);
+  await atacar(page, ["doble"]);
+  await expect(pausa(page)).toBeVisible();
+  const video = page.locator("video");
+  await expect.poll(() => pedidos).toEqual(["/demo.jpg"]);
+
+  await video.evaluate((elemento) => {
+    const v = elemento as unknown as Video;
+    v.muted = true;
+    return v.play();
+  });
+  await expect
+    .poll(() => video.evaluate((v) => (v as unknown as Video).currentTime))
+    .toBeGreaterThan(1);
+  const duracion = await video.evaluate((v) => (v as unknown as Video).duration);
+  expect(duracion).toBeGreaterThanOrEqual(30);
+  expect(duracion).toBeLessThanOrEqual(45);
+});

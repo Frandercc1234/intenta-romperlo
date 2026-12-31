@@ -131,6 +131,11 @@ export const es: Textos = {
   pausa: {
     titulo: "La demo está en pausa",
     texto: "No se puede reservar en este momento. Abajo puedes ver cómo se defiende.",
+    video: {
+      nombre: "Video de la demo en funcionamiento",
+      texto:
+        "Video de 40 segundos, en inglés y sin audio. Con doble clic y el cobro caído, sin defensas se cobra 6 veces y no queda reserva. Con defensas, el mismo ataque cobra una vez y devuelve el dinero.",
+    },
   },
   como: {
     titulo: "Cómo se defiende",

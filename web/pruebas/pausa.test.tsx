@@ -220,3 +220,29 @@ it.each([
   expect(screen.getByRole("heading", { name: nombre })).not.toBeNull();
   expect(texto()).not.toMatch(sobra);
 });
+
+describe("el video de respaldo", () => {
+  const video = () => document.querySelector("video");
+
+  it("en la carga normal no está en la página", async () => {
+    await abrir(apiFalsa());
+    expect(video()).toBeNull();
+  });
+
+  it("en la pausa tiene portada, controles y texto alternativo, y no se descarga solo", async () => {
+    const api = apiFalsa();
+    api.reservar.mockRejectedValue(new ErrorApi(429, "LIMITE_DIARIO"));
+    await abrir(api);
+
+    await pulsar("Reservar y atacar");
+
+    expect(video()!.getAttribute("src")).toBe("/demo.webm");
+    expect(video()!.getAttribute("poster")).toBe("/demo.jpg");
+    expect(video()!.getAttribute("preload")).toBe("none");
+    expect(video()!.controls).toBe(true);
+    expect(video()!.autoplay).toBe(false);
+    expect(video()!.getAttribute("aria-label")).toContain("Video");
+    const descripcion = document.getElementById(video()!.getAttribute("aria-describedby")!);
+    expect(descripcion!.textContent).toContain("6 veces");
+  });
+});

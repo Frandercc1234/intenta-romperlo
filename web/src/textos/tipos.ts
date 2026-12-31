@@ -72,7 +72,7 @@ export interface Textos {
     "red" | "limite" | "cupos" | "lento" | "pausada",
     { texto: string; boton: string }
   >;
-  pausa: { titulo: string; texto: string };
+  pausa: { titulo: string; texto: string; video: { nombre: string; texto: string } };
   como: {
     titulo: string;
     defensas: { titulo: string; texto: string }[];
