@@ -37,7 +37,8 @@ export function Tablero(props: Props) {
   const foco = useFocoCercano();
   const { vista, fase, ocupado, resultados } = reserva;
   // Hasta la primera respuesta de la consulta, la reserva sigue «enviándose» para la pantalla.
-  const sinVista = !vista && (fase === "enviando" || fase === "siguiendo");
+  const pausada = reserva.problema === "pausada";
+  const sinVista = !vista && !pausada && (fase === "enviando" || fase === "siguiendo");
   const sinCupos = cupos === 0 && !ocupado;
   const problema = reserva.problema ?? (sinCupos ? "cupos" : null);
   const preparado = enlace.sabotajes !== null || enlace.sinDefensas;
@@ -48,6 +49,7 @@ export function Tablero(props: Props) {
     limite: empezarDeCero,
     cupos: empezarDeCero,
     lento: reserva.seguirConsultando,
+    pausada: reserva.seguirConsultando,
   };
 
   function reintentar() {
@@ -82,7 +84,7 @@ export function Tablero(props: Props) {
         elegidos={elegidos}
         sinDefensas={sinDefensas}
         ocupado={ocupado}
-        bloqueado={!haySesion || sinCupos || problema === "limite"}
+        bloqueado={!haySesion || sinCupos || problema === "limite" || pausada}
         cupos={cupos}
         alCambiar={setElegidos}
         alCambiarDefensas={() => setSinDefensas((v) => !v)}
@@ -90,8 +92,12 @@ export function Tablero(props: Props) {
       />
       <section {...foco} className="min-w-0" aria-labelledby="h-mira">
         <h2 id="h-mira">{t.mira}</h2>
-        <Recorrido t={t} pasos={recorrido(vista, sinVista)} />
-        <Frase texto={fraseDe(t, vista, sinVista, listo)} anuncio={mensajeDe(t, vista)} />
+        <Recorrido t={t} pasos={recorrido(vista, sinVista, pausada)} />
+        <Frase
+          // En pausa y sin ninguna lectura no hay nada que contar.
+          texto={pausada && !vista ? "" : fraseDe(t, vista, sinVista, listo)}
+          anuncio={mensajeDe(t, vista)}
+        />
         <Comprobantes t={t} cobros={comprobantes(vista)} />
         {problema && problema !== "pausa" && (
           <Aviso {...t.problemas[problema]} ocupado={renovando} alPulsar={acciones[problema]} />
@@ -103,7 +109,7 @@ export function Tablero(props: Props) {
             lados={comparables(resultados)}
             avisoFallo={reserva.avisoFallo}
             encendiendo={reserva.encendiendo}
-            puedeReservar={!sinCupos && problema !== "limite" && !ocupado}
+            puedeReservar={!sinCupos && problema !== "limite" && !pausada && !ocupado}
             alEncender={reserva.encenderAvisos}
             alRepetir={repetir}
             alReservar={reservar}

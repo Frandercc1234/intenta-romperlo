@@ -68,7 +68,10 @@ export interface Textos {
     reservas: { perdida: string; cancelada: string; confirmada: string };
     avisos: { ok: string; espera: string; mal: string; no: string };
   };
-  problemas: Record<"red" | "limite" | "cupos" | "lento", { texto: string; boton: string }>;
+  problemas: Record<
+    "red" | "limite" | "cupos" | "lento" | "pausada",
+    { texto: string; boton: string }
+  >;
   pausa: { titulo: string; texto: string };
   como: {
     titulo: string;

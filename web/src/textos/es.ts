@@ -123,9 +123,13 @@ export const es: Textos = {
     limite: { texto: "Usaste tus 20 intentos.", boton: "Empezar de cero" },
     cupos: { texto: "Ya no quedan cupos en este tour.", boton: "Empezar de cero" },
     lento: { texto: "Está tardando más de lo normal.", boton: "Volver a consultar" },
+    pausada: {
+      texto: "La demo se pausó. Arriba está lo último que se leyó de tu reserva.",
+      boton: "Volver a consultar",
+    },
   },
   pausa: {
-    titulo: "La demo está en pausa por hoy",
+    titulo: "La demo está en pausa",
     texto: "No se puede reservar en este momento. Abajo puedes ver cómo se defiende.",
   },
   como: {

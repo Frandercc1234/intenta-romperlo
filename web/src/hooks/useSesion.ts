@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Api, Sesion } from "../api/cliente.ts";
+import { esperar } from "../logica/esperar.ts";
 import { abrirSesion, sesionNueva } from "../logica/sesion.ts";
 
 const almacen = () => sessionStorage;
-const esperar = (ms: number) => new Promise<void>((listo) => setTimeout(listo, ms));
 
 export function useSesion(api: Api) {
   const [sesion, setSesion] = useState<Sesion | null>(null);
@@ -41,5 +41,7 @@ export function useSesion(api: Api) {
     [api],
   );
 
-  return { sesion, pausa, renovar, actualizar };
+  const pausar = useCallback(() => setPausa(true), []);
+
+  return { sesion, pausa, pausar, renovar, actualizar };
 }

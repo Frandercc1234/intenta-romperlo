@@ -71,6 +71,7 @@ export function apiFalsa() {
     reservar: vi.fn<Api["reservar"]>(async () => ({ reservaId: `r${++reservas}` })),
     verReserva: vi.fn<Api["verReserva"]>(async () => vista()),
     encenderAvisos: vi.fn<Api["encenderAvisos"]>(async () => {}),
+    alcanzable: vi.fn<Api["alcanzable"]>(async () => true),
     contador: vi.fn<Api["contador"]>(async () => ({
       reservas: 3,
       ataques: 2,

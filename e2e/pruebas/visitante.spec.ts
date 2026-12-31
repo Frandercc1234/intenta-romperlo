@@ -57,7 +57,7 @@ test("con la API apagada sale la pausa", async ({ page }) => {
   await page.route("http://localhost:3000/**", (ruta) => ruta.abort());
   await page.goto("/?lang=es");
 
-  await expect(page.getByRole("heading", { name: "La demo está en pausa por hoy" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "La demo está en pausa" })).toBeVisible();
   await expect(page.getByText("No se puede reservar en este momento.")).toBeVisible();
   await expect(page.getByRole("button", { name: /Reservar/ })).toHaveCount(0);
   // Sin cifras no hay letrero: no se inventa ninguna.
@@ -93,9 +93,7 @@ test.describe("accesibilidad", () => {
   test("en pausa", async ({ page }) => {
     await page.route("http://localhost:3000/**", (ruta) => ruta.abort());
     await page.goto("/?lang=es");
-    await expect(
-      page.getByRole("heading", { name: "La demo está en pausa por hoy" }),
-    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "La demo está en pausa" })).toBeVisible();
 
     await sinFallosDeAccesibilidad(page);
   });

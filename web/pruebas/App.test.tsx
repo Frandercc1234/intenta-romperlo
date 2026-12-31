@@ -66,7 +66,7 @@ describe("al cargar", () => {
     await abrir(api);
     await pasar(5000);
 
-    expect(texto()).toContain("La demo está en pausa por hoy");
+    expect(texto()).toContain("La demo está en pausa");
     expect(screen.queryByRole("switch")).toBeNull();
   });
 });
@@ -337,7 +337,7 @@ describe("límites y fallos", () => {
 
     await pulsar("Reservar y atacar");
 
-    expect(texto()).toContain("La demo está en pausa por hoy");
+    expect(texto()).toContain("La demo está en pausa");
   });
 
   it("si tarda demasiado, volver a consultar pregunta otra vez", async () => {
@@ -493,7 +493,7 @@ describe("hallazgos de la revisión", () => {
 
     await pulsar("Reservar y atacar");
 
-    const titulo = screen.getByRole("heading", { name: "La demo está en pausa por hoy" });
+    const titulo = screen.getByRole("heading", { name: "La demo está en pausa" });
     expect(document.activeElement).toBe(titulo);
     const explicacion = document.getElementById(titulo.getAttribute("aria-describedby")!);
     expect(explicacion!.textContent).toContain("No se puede reservar en este momento.");

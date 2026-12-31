@@ -40,6 +40,8 @@ export interface Api {
   verReserva(reservaId: string): Promise<Vista>;
   encenderAvisos(reservaId: string): Promise<void>;
   contador(): Promise<Contador>;
+  /** `true` si el servidor contesta algo, aunque el navegador no deje leerlo. */
+  alcanzable(): Promise<boolean>;
 }
 
 /** `estado` falta si la petición no tuvo respuesta; `codigo`, si la respuesta no lo trae. */
@@ -89,5 +91,14 @@ export function crearApi(base: string, pedir: typeof fetch = fetch): Api {
       await llamar("POST", `/reservas/${reservaId}/avisos/encender`);
     },
     contador: () => llamar("GET", "/contador"),
+    alcanzable: () =>
+      pedir(base + "/contador", {
+        mode: "no-cors",
+        cache: "no-store",
+        signal: AbortSignal.timeout(PLAZO_MS),
+      }).then(
+        () => true,
+        () => false,
+      ),
   };
 }
