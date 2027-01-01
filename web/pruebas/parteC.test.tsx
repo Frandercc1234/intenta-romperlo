@@ -175,7 +175,7 @@ describe("quién lo hizo", () => {
 
     await pulsar("Ver qué pasa sin defensas");
 
-    expect(texto()).toContain("La demo está en pausa por hoy");
+    expect(texto()).toContain("La demo está en pausa");
     expect(autor()).not.toBeNull();
   });
 

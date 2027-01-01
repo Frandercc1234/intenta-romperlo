@@ -40,17 +40,22 @@ export interface Api {
   verReserva(reservaId: string): Promise<Vista>;
   encenderAvisos(reservaId: string): Promise<void>;
   contador(): Promise<Contador>;
+  /** `true` si el servidor contesta algo, aunque el navegador no deje leerlo. */
+  alcanzable(): Promise<boolean>;
 }
 
 /** `estado` falta si la petición no tuvo respuesta; `codigo`, si la respuesta no lo trae. */
 export class ErrorApi extends Error {
   readonly estado: number | undefined;
   readonly codigo: CodigoError | undefined;
+  /** La petición se cortó por plazo: es lentitud, no un rechazo. */
+  readonly agotada: boolean;
 
-  constructor(estado?: number, codigo?: CodigoError) {
+  constructor(estado?: number, codigo?: CodigoError, agotada = false) {
     super(codigo ?? String(estado ?? "sin respuesta"));
     this.estado = estado;
     this.codigo = codigo;
+    this.agotada = agotada;
   }
 }
 
@@ -66,8 +71,9 @@ export function crearApi(base: string, pedir: typeof fetch = fetch): Api {
         signal: AbortSignal.timeout(PLAZO_MS),
         ...extra,
       });
-    } catch {
-      throw new ErrorApi();
+    } catch (error) {
+      const agotada = error instanceof Error && error.name === "TimeoutError";
+      throw new ErrorApi(undefined, undefined, agotada);
     }
     // API Gateway puede responder con un cuerpo que no es el de la API.
     const cuerpo = await respuesta.json().catch(() => undefined);
@@ -89,5 +95,14 @@ export function crearApi(base: string, pedir: typeof fetch = fetch): Api {
       await llamar("POST", `/reservas/${reservaId}/avisos/encender`);
     },
     contador: () => llamar("GET", "/contador"),
+    alcanzable: () =>
+      pedir(base + "/contador", {
+        mode: "no-cors",
+        cache: "no-store",
+        signal: AbortSignal.timeout(PLAZO_MS),
+      }).then(
+        () => true,
+        () => false,
+      ),
   };
 }

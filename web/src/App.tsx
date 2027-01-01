@@ -11,11 +11,13 @@ import { useIdioma } from "./hooks/useIdioma.ts";
 import { useReserva } from "./hooks/useReserva.ts";
 import { useSesion } from "./hooks/useSesion.ts";
 import { useUltima } from "./hooks/useUltima.ts";
+import { apagada, sinRespuesta } from "./logica/apagada.ts";
+import { esperar } from "./logica/esperar.ts";
 
 export function App({ api }: { api: Api }) {
   const [prueba] = useState(() => new URLSearchParams(location.search).get("prueba") === "1");
   const { idioma, t, cambiar } = useIdioma();
-  const { sesion, pausa, renovar, actualizar } = useSesion(api);
+  const { sesion, pausa, pausar, renovar, actualizar } = useSesion(api);
   const sesionId = sesion?.sesionId ?? null;
   const reserva = useReserva({ api, sesionId, renovarSesion: renovar, prueba });
 
@@ -28,7 +30,7 @@ export function App({ api }: { api: Api }) {
     const cambio = pasoCupo !== undefined && pasoCupo !== "PENDIENTE";
     if (sesionId && (cambio || terminada)) actualizar(sesionId);
   }, [pasoCupo, terminada, sesionId, actualizar]);
-  const pausado = pausa || reserva.problema === "pausa";
+  const pausado = pausa !== null || reserva.problema === "pausa";
   // Desde el primer reporte, quién lo hizo se queda, también si después llega la pausa.
   const huboReporte = useUltima(reserva.vista?.reporte ? true : undefined) ?? false;
 
@@ -37,7 +39,9 @@ export function App({ api }: { api: Api }) {
     setRenovando(true);
     // Si no se puede crear la sesión, el aviso sigue ahí para volver a intentarlo.
     renovar()
-      .then(reserva.limpiar, () => {})
+      .then(reserva.limpiar, async (error: unknown) => {
+        if (sesionId && sinRespuesta(error) && (await apagada(api, sesionId, esperar))) pausar();
+      })
       .finally(() => setRenovando(false));
   }
 
@@ -52,7 +56,7 @@ export function App({ api }: { api: Api }) {
       />
       <main>
         {pausado ? (
-          <Pausa {...t.pausa} enfocar={reserva.problema === "pausa"}>
+          <Pausa {...t.pausa} enfocar={pausa === "accion" || reserva.problema === "pausa"}>
             {huboReporte && <Autor t={t} />}
           </Pausa>
         ) : (

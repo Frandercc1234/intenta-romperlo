@@ -67,3 +67,25 @@ describe("cliente HTTP", () => {
     expect(error).toMatchObject({ estado: undefined, codigo: undefined });
   });
 });
+
+describe("sondeo de la API", () => {
+  it("es alcanzable si el servidor contesta, aunque el navegador no deje leer la respuesta", async () => {
+    const pedir = vi.fn<typeof fetch>(async () => new Response(null));
+    await expect(crearApi("http://api", pedir).alcanzable()).resolves.toBe(true);
+    expect(pedir.mock.calls[0]![1]).toMatchObject({ mode: "no-cors", cache: "no-store" });
+  });
+
+  it("sin red no es alcanzable", async () => {
+    const pedir = vi.fn<typeof fetch>(async () => {
+      throw new TypeError("Failed to fetch");
+    });
+    await expect(crearApi("http://api", pedir).alcanzable()).resolves.toBe(false);
+  });
+});
+
+it("marca las peticiones que agotan el plazo", async () => {
+  const pedir = vi.fn<typeof fetch>(async () => {
+    throw new DOMException("plazo", "TimeoutError");
+  });
+  await expect(crearApi("http://api", pedir).contador()).rejects.toMatchObject({ agotada: true });
+});

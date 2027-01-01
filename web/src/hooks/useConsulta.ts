@@ -14,13 +14,18 @@ interface Opciones {
   reservaId: string | null;
   alRecibir: (vista: Vista) => void;
   alTardar: () => void;
+  /** Ante un fallo: `true` si la API está apagada y no tiene sentido seguir. */
+  alFallar: (error: unknown) => Promise<boolean>;
+  alPausar: () => void;
 }
 
 /** Consulta la reserva hasta que termina, mientras la pestaña esté a la vista. */
-export function useConsulta({ api, reservaId, alRecibir, alTardar }: Opciones) {
+export function useConsulta({ api, reservaId, alRecibir, alTardar, alFallar, alPausar }: Opciones) {
   const visible = useVisible();
   const recibir = useEffectEvent(alRecibir);
   const tardar = useEffectEvent(alTardar);
+  const fallar = useEffectEvent(alFallar);
+  const pausar = useEffectEvent(alPausar);
 
   useEffect(() => {
     if (!reservaId || !visible) return;
@@ -43,7 +48,13 @@ export function useConsulta({ api, reservaId, alRecibir, alTardar }: Opciones) {
         if (parada) return;
         recibir(vista);
         if (terminada(vista)) return parar();
-      } catch {
+      } catch (error) {
+        const apagada = await fallar(error);
+        if (parada) return;
+        if (apagada) {
+          parar();
+          return pausar();
+        }
         espera = TRAS_ERROR_MS;
       }
       if (!parada) reloj = setTimeout(consultar, espera);

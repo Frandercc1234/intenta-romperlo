@@ -22,12 +22,18 @@ const VISIBLE: Record<EstadoPaso, EstadoVisible> = {
   EN_ESPERA: "espera",
 };
 
-export function recorrido(vista: Vista | null, enviando: boolean): PasoVisible[] {
+export function recorrido(
+  vista: Vista | null,
+  enviando: boolean,
+  /** Ya no se consulta: se muestra lo leído, sin ningún paso en curso. */
+  detenido = false,
+): PasoVisible[] {
   const reserva = vista?.reserva;
   // Solo el primer paso pendiente está en curso, y ninguno si se está deshaciendo.
-  let libre = reserva
+  const activa = reserva
     ? reserva.estado === "EN_PROCESO" || reserva.estado === "CONFIRMADA"
     : enviando;
+  let libre = activa && !detenido;
   return PASOS.map((paso) => {
     const datos = reserva?.pasos[paso];
     const estado = VISIBLE[datos?.estado ?? "PENDIENTE"];

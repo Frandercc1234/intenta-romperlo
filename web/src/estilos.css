@@ -42,7 +42,9 @@
   h3 {
     font-stretch: 100%;
   }
-  :focus-visible {
+  /* En el video el foco está en sus controles, no en el elemento. */
+  :focus-visible,
+  video:focus-within {
     outline: 3px solid var(--color-tinta);
     outline-offset: 3px;
   }

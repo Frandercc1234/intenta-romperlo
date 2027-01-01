@@ -1,7 +1,9 @@
 import type { Sabotaje } from "@intenta-romperlo/compartido";
 import { useRef, useState } from "react";
 import { ErrorApi, type Api, type Pedido, type Vista } from "../api/cliente.ts";
+import { apagada, sinRespuesta } from "../logica/apagada.ts";
 import { resultadoDe, type Resultados } from "../logica/comparacion.ts";
+import { esperar } from "../logica/esperar.ts";
 import { enviarReserva, terminada } from "../logica/reservas.ts";
 import { useConsulta } from "./useConsulta.ts";
 
@@ -13,7 +15,7 @@ export interface Opciones {
 }
 
 type Fase = "libre" | "enviando" | "siguiendo" | "terminada";
-type Problema = null | "red" | "limite" | "lento" | "pausa";
+type Problema = null | "red" | "limite" | "lento" | "pausa" | "pausada";
 
 interface Estado {
   fase: Fase;
@@ -50,6 +52,12 @@ export function useReserva({ api, sesionId, renovarSesion, prueba }: Opciones) {
   const turno = useRef(0);
   const enviando = useRef(false);
 
+  /** `true` solo si no hubo respuesta y es porque la API está apagada. */
+  async function seApago(error: unknown) {
+    const actual = intento.current?.pedido.sesionId;
+    return !!actual && sinRespuesta(error) && (await apagada(api, actual, esperar));
+  }
+
   async function enviar() {
     const actual = intento.current;
     if (!actual || enviando.current) return;
@@ -65,7 +73,8 @@ export function useReserva({ api, sesionId, renovarSesion, prueba }: Opciones) {
       });
       if (mio === turno.current) cambiar({ fase: "siguiendo", reservaId });
     } catch (error) {
-      if (mio === turno.current) cambiar({ fase: "libre", problema: problemaDe(error) });
+      const problema = (await seApago(error)) ? "pausa" : problemaDe(error);
+      if (mio === turno.current) cambiar({ fase: "libre", problema });
     } finally {
       if (mio === turno.current) enviando.current = false;
     }
@@ -78,7 +87,8 @@ export function useReserva({ api, sesionId, renovarSesion, prueba }: Opciones) {
     void enviar();
   }
 
-  const siguiendo = estado.fase === "siguiendo" && estado.problema !== "lento";
+  const detenida = estado.problema === "lento" || estado.problema === "pausada";
+  const siguiendo = estado.fase === "siguiendo" && !detenida;
   useConsulta({
     api,
     reservaId: siguiendo ? estado.reservaId : null,
@@ -90,6 +100,8 @@ export function useReserva({ api, sesionId, renovarSesion, prueba }: Opciones) {
       setResultados((r) => ({ ...r, [lado]: resultadoDe(vista) }));
     },
     alTardar: () => cambiar({ problema: "lento", encendiendo: false }),
+    alFallar: seApago,
+    alPausar: () => cambiar({ problema: "pausada", encendiendo: false }),
   });
 
   async function encenderAvisos() {
@@ -103,8 +115,15 @@ export function useReserva({ api, sesionId, renovarSesion, prueba }: Opciones) {
         if (!(error instanceof ErrorApi && error.codigo === "AVISO_NO_PENDIENTE")) throw error;
       });
       if (mio === turno.current) cambiar({ fase: "siguiendo", problema: null });
-    } catch {
-      if (mio === turno.current) cambiar({ encendiendo: false, avisoFallo: true });
+    } catch (error) {
+      const pausada = await seApago(error);
+      if (mio !== turno.current) return;
+      // En pausa se vuelve a «siguiendo», para que «Volver a consultar» consulte de verdad.
+      cambiar(
+        pausada
+          ? { encendiendo: false, problema: "pausada", fase: "siguiendo" }
+          : { encendiendo: false, avisoFallo: true, problema: null },
+      );
     }
   }
 
