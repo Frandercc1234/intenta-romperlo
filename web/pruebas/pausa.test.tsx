@@ -238,7 +238,15 @@ describe("el video de respaldo", () => {
 
     await pulsar("Reservar y atacar");
 
-    expect(video()!.getAttribute("src")).toBe("/demo.webm");
+    // El navegador usa la primera que sabe reproducir: WebM pesa menos y MP4 cubre el resto.
+    const fuentes = [...video()!.querySelectorAll("source")].map((f) => [
+      f.getAttribute("src"),
+      f.getAttribute("type"),
+    ]);
+    expect(fuentes).toEqual([
+      ["/demo.webm", "video/webm"],
+      ["/demo.mp4", "video/mp4"],
+    ]);
     expect(video()!.getAttribute("poster")).toBe("/demo.jpg");
     expect(video()!.getAttribute("preload")).toBe("none");
     expect(video()!.controls).toBe(true);

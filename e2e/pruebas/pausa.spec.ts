@@ -106,6 +106,8 @@ test("el video de respaldo solo se pide en la pausa, y se puede reproducir", asy
   await expect
     .poll(() => video.evaluate((v) => (v as unknown as Video).currentTime))
     .toBeGreaterThan(1);
+  // Con WebM disponible, la segunda fuente no se descarga.
+  expect(pedidos).not.toContain("/demo.mp4");
   const duracion = await video.evaluate((v) => (v as unknown as Video).duration);
   expect(duracion).toBeGreaterThanOrEqual(30);
   expect(duracion).toBeLessThanOrEqual(45);

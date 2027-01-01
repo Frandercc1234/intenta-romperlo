@@ -6,7 +6,6 @@ export function VideoRespaldo({ nombre, texto }: { nombre: string; texto: string
   return (
     <figure className="mt-6 w-full max-w-[340px]">
       <video
-        src="/demo.webm"
         poster="/demo.jpg"
         width={780}
         height={1560}
@@ -17,7 +16,10 @@ export function VideoRespaldo({ nombre, texto }: { nombre: string; texto: string
         aria-label={nombre}
         aria-describedby={descripcion}
         className="h-auto w-full rounded border-2 border-tinta"
-      />
+      >
+        <source src="/demo.webm" type="video/webm" />
+        <source src="/demo.mp4" type="video/mp4" />
+      </video>
       <figcaption id={descripcion} className="mt-2.5 text-tenue">
         {texto}
       </figcaption>
